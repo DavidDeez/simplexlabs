@@ -587,11 +587,12 @@
     color: #E4E4E7; overflow: auto; white-space: pre; min-height: 320px;
   }
 
-  /* Syntax highlight colors for animated self-writing code & response */
-  .tok-key { color: #F4F4F5; }
-  .tok-str { color: #A1A1AA; }
+  /* Rich multi-color syntax highlighting for live self-writing code */
+  .tok-key { color: #38BDF8; }
+  .tok-str { color: #34D399; }
   .tok-num { color: #FF4D00; }
-  .tok-bool { color: #10B981; }
+  .tok-bool { color: #FBBF24; }
+  .tok-punct { color: #71717A; }
   .typing-cursor {
     display: inline-block; width: 7px; height: 13px; background: var(--accent-signal);
     vertical-align: -2px; margin-left: 2px;
@@ -1316,22 +1317,17 @@
     .bench-toolbar .seg-btn, #complexity-group .seg-btn { flex: 1 1 auto; text-align: center; }
     .bench-footnote, .footer-bottom { padding: 14px 16px; font-size: 10px; }
 
-    /* Compact / reduced Constrained-Decoding API Sandbox on mobile */
+    /* Mobile: Just a clean single self-writing colored code block in #sandbox */
     .sandbox-tabs { flex-direction: row; overflow-x: auto; flex-wrap: nowrap; }
     .sandbox-tab { flex: 0 0 auto; width: auto; padding: 10px 12px; border-right: 1px solid var(--border-subtle); border-bottom: 2px solid transparent; }
     .sandbox-tab .tab-desc { display: none; }
     .sandbox-tab .tab-route { font-size: 10px; }
-    #sandbox .preset-row, #sandbox .sub-tabs, #sandbox #replay-type-btn, #sandbox #reset-preset-btn { display: none; }
-    .pane-bar, .pane-footer { padding: 8px 12px; }
-    .editor-wrap, .json-editor, .code-preview { min-height: 150px; max-height: 168px; font-size: 10.5px; line-height: 1.45; }
-    .line-nums { width: 32px; padding: 10px 6px; font-size: 10px; }
-    .json-editor, .code-preview { padding: 10px 12px; }
-    .fsm-ticker { padding: 6px 12px; font-size: 9.5px; overflow-x: auto; }
-    .response-telemetry { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .response-telemetry .rt-cell { padding: 8px; }
-    .response-telemetry .rt-cell:nth-child(3),
-    .response-telemetry .rt-cell:nth-child(4) { display: none; }
-    .response-telemetry .rt-cell:nth-child(5) { grid-column: auto; border-top: none; }
+    #sandbox .sandbox-pane:first-child,
+    #sandbox .fsm-ticker,
+    #sandbox .response-telemetry,
+    #sandbox #verify-attest-btn { display: none; }
+    .pane-bar { padding: 8px 12px; }
+    #sandbox .editor-wrap, #sandbox .code-preview { min-height: 220px; max-height: 260px; font-size: 11px; line-height: 1.55; padding: 12px 14px; }
 
     .modal-body { padding: 16px; }
     .cli-row { flex-wrap: wrap; }
@@ -3206,9 +3202,10 @@ const fsmTickerBody = document.getElementById('fsm-ticker-body');
 function highlightJSON(str) {
   return str
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g, (m) => {
-      if (/^"/.test(m)) return /:$/.test(m) ? `<span class="tok-key">${m}</span>` : `<span class="tok-str">${m}</span>`;
-      if (/true|false/.test(m)) return `<span class="tok-bool">${m}</span>`;
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|[{}\[\],:])/g, (m) => {
+      if (/^"/.test(m)) return /:$/.test(m) ? `<span class="tok-key">${m.slice(0, -1)}</span><span class="tok-punct">:</span>` : `<span class="tok-str">${m}</span>`;
+      if (/^(true|false|null)$/.test(m)) return `<span class="tok-bool">${m}</span>`;
+      if (/^[{}\[\],:]$/.test(m)) return `<span class="tok-punct">${m}</span>`;
       return `<span class="tok-num">${m}</span>`;
     });
 }
