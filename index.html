@@ -353,12 +353,12 @@
   .hero-grid { flex: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
 
   .hero-left {
-    grid-column: span 7;
+    grid-column: span 12;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    border-right: 1px solid var(--border-subtle);
     position: relative;
+    z-index: 5;
   }
 
   .hero-copy { padding: 48px 40px 32px; position: relative; }
@@ -465,31 +465,27 @@
   .telemetry-label { margin-top: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: #ffffff; mix-blend-mode: difference; }
   .telemetry-meta { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-secondary); mix-blend-mode: difference; }
 
-  /* Right Column: 3D Simplex CAD Viewport */
+  /* Full-Viewport Fixed Background 3D Simplex (Desktop + Mobile) */
   .hero-right {
-    grid-column: span 5;
-    display: flex;
-    flex-direction: column;
-    background: rgba(0, 0, 0, 0.28);
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: transparent;
+    border: none;
   }
-  .cad-viewport { position: relative; flex: 1; min-height: 390px; background: transparent; overflow: hidden; }
-  .simplex-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
-  .simplex-canvas:active { cursor: grabbing; }
-
-  .cad-hud-tl, .cad-hud-tr, .cad-hud-bl {
-    position: absolute; font-family: var(--font-mono); font-size: 10px;
-    line-height: 1.45; color: var(--ink-muted); pointer-events: none; letter-spacing: 0.04em;
+  .cad-viewport {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100svh;
+    min-height: 100svh;
+    background: transparent;
+    opacity: 0.56;
+    overflow: hidden;
   }
-  .cad-hud-tl { top: 14px; left: 16px; }
-  .cad-hud-tr { top: 14px; right: 16px; text-align: right; }
-  .cad-hud-bl { bottom: 12px; left: 16px; }
-  .cad-hud-tl strong, .cad-hud-tr strong, .cad-hud-bl strong { color: var(--ink-primary); font-weight: 500; }
-
-  .cad-controls { border-top: 1px solid var(--border-subtle); background: var(--bg-canvas); display: grid; grid-template-columns: 1fr 1fr; }
-  .cad-ctrl-cell { padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); }
-  .cad-ctrl-cell:nth-child(2n) { border-right: none; }
-  .cad-ctrl-cell.full { grid-column: span 2; border-right: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .cad-ctrl-cell:last-child { border-bottom: none; }
+  .simplex-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cad-hud-tl, .cad-hud-tr, .cad-hud-bl, .cad-controls { display: none; }
 
   .ctrl-label {
     display: flex; justify-content: space-between; align-items: center;
@@ -2831,270 +2827,109 @@ function pointInTri(px, py, a, b, c) {
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
 
-function drawSimplex(now) {
+  function drawSimplex(now) {
   cadRaf = 0;
-  const isMobileBg = window.innerWidth <= 820;
-  if ((!cadVisible && !isMobileBg) || document.hidden) return;
+  if (document.hidden) return;
   const dt = Math.min(0.05, (now - lastFrameT) * 0.001);
   lastFrameT = now;
 
-  if (!paused && !dragging) { theta += dt * angSpeed; rotY += dt * angSpeed * 0.72; rotX += dt * angSpeed * 0.24; }
+  if (!paused && !dragging) { theta += dt * angSpeed; rotY += dt * angSpeed * 0.65; rotX += dt * angSpeed * 0.22; }
   else if (!dragging) { rotY += velY; rotX += velX; velX *= 0.92; velY *= 0.92; }
 
   const w = cadViewport.clientWidth, h = cadViewport.clientHeight;
   sCtx.clearRect(0, 0, w, h);
 
-  // Mobile hovering 3D Faceted Grey Split-Open Simplex (with revealed inner core, no spectrum)
-  if (isMobileBg) {
-    const t = now * 0.001;
-    const hoverY = Math.sin(t * 0.9) * 12;
-    const splitAmt = 0.36 + Math.sin(t * 0.65) * 0.14 + Math.min(0.42, scrollExplode * 0.7);
-    const cx = w * 0.5, cy = h * 0.48 + hoverY;
-    const rad = Math.min(w, h) * 0.34;
-    const mRotX = rotX + scrollSpin * 0.35, mRotY = rotY + scrollSpin;
-    const light = [0.46, -0.58, 0.67];
-    const mFaces = [];
+  // Full-viewport hovering 3D Faceted Grey Split-Open Simplex (Desktop + Mobile)
+  const isMobileBg = window.innerWidth <= 820;
+  const t = now * 0.001;
+  const hoverY = Math.sin(t * 0.9) * 14;
+  const ptrTiltX = pointerY > 0 ? ((pointerY / Math.max(1, h)) - 0.5) * 0.45 : 0;
+  const ptrTiltY = pointerX > 0 ? ((pointerX / Math.max(1, w)) - 0.5) * 0.55 : 0;
+  const splitAmt = Math.min(1.05, explodeAmt + Math.sin(t * 0.65) * 0.14 + scrollExplode * 0.75);
+  const cx = isMobileBg ? w * 0.5 : w * 0.64;
+  const cy = h * 0.5 + hoverY;
+  const rad = Math.min(w, h) * (isMobileBg ? 0.34 : 0.36) * zoom;
+  const mRotX = rotX + scrollSpin * 0.35 + ptrTiltX;
+  const mRotY = rotY + scrollSpin + ptrTiltY;
+  const light = [0.46, -0.58, 0.67];
+  const mFaces = [];
 
-    // Inner precision core revealed when outer grey plates split open
+  // Inner precision core revealed when outer grey plates split open
+  if (dim === 3 && subLevel === 0) {
     TETRA_FACE_IDX.forEach((fIdx) => {
       const rotPts = fIdx.map((vi) => rotate3D(TETRA_VERTS[vi].map((c) => -c * 0.36), mRotX, mRotY));
       const projPts = rotPts.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2] }; });
       const avgZ = (rotPts[0][2] + rotPts[1][2] + rotPts[2][2]) / 3;
-      mFaces.push({ pts: projPts, avgZ, ndl: 0.4, core: true });
+      mFaces.push({ pts: projPts, avgZ, ndl: 0.4, core: true, dual: false });
     });
-
-    // 4 outer faceted grey plates splitting outward along their face normals
-    TETRA_FACE_IDX.forEach((fIdx) => {
-      const rawPts = fIdx.map((vi) => TETRA_VERTS[vi]);
-      const fc = [0,1,2].map((k) => (rawPts[0][k] + rawPts[1][k] + rawPts[2][k]) / 3);
-      const dLen = Math.hypot(...fc) || 1;
-      const rotPts = rawPts.map((pt) => rotate3D([0,1,2].map((k) => pt[k] + (fc[k] / dLen) * splitAmt * 0.55), mRotX, mRotY));
-      const projPts = rotPts.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2] }; });
-      const avgZ = (rotPts[0][2] + rotPts[1][2] + rotPts[2][2]) / 3;
-      const e1 = [0,1,2].map((k) => rotPts[1][k] - rotPts[0][k]);
-      const e2 = [0,1,2].map((k) => rotPts[2][k] - rotPts[0][k]);
-      const nx = e1[1]*e2[2] - e1[2]*e2[1], ny = e1[2]*e2[0] - e1[0]*e2[2], nz = e1[0]*e2[1] - e1[1]*e2[0];
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      const ndl = Math.abs((nx/nl)*light[0] + (ny/nl)*light[1] + (nz/nl)*light[2]);
-      mFaces.push({ pts: projPts, avgZ, ndl, core: false });
-    });
-
-    mFaces.sort((a, b) => a.avgZ - b.avgZ);
-    for (const f of mFaces) {
-      const [a, b, c] = f.pts;
-      sCtx.beginPath(); sCtx.moveTo(a.sx, a.sy); sCtx.lineTo(b.sx, b.sy); sCtx.lineTo(c.sx, c.sy); sCtx.closePath();
-      if (f.core) {
-        sCtx.fillStyle = 'rgba(24, 24, 28, 0.92)';
-        sCtx.fill();
-        sCtx.strokeStyle = 'rgba(255, 77, 0, 0.72)';
-        sCtx.lineWidth = 1;
-        sCtx.stroke();
-      } else {
-        const g = Math.round(42 + f.ndl * 148);
-        sCtx.fillStyle = `rgba(${g}, ${g}, ${g + 4}, 0.90)`;
-        sCtx.fill();
-        sCtx.strokeStyle = `rgba(244, 244, 245, ${(0.35 + f.ndl * 0.55).toFixed(2)})`;
-        sCtx.lineWidth = 1.1;
-        sCtx.stroke();
-      }
-    }
-
-    cadRaf = requestAnimationFrame(drawSimplex);
-    return;
   }
 
-  const cx = w * 0.5, cy = h * 0.53, baseRadius = Math.min(w, h) * 0.34 * zoom;
-  const effRotY = rotY + scrollSpin;
-  const breath = paused ? 0 : Math.sin(now * 0.0011) * 0.06;
-  const effExplode = Math.min(1.25, Math.max(0, explodeAmt + breath + scrollExplode));
-  const deltaRot = Math.abs(effRotY - prevEffRotY) + Math.abs(velX) + Math.abs(velY);
-  prevEffRotY = effRotY;
-  edgeMotionEnergy = edgeMotionEnergy * 0.9 + Math.min(2.2, deltaRot * 28 + (paused ? 0 : angSpeed * 0.55)) * 0.1;
-
-  sCtx.strokeStyle = 'rgba(255,255,255,0.06)'; sCtx.lineWidth = 1;
-  sCtx.beginPath(); sCtx.moveTo(cx, 16); sCtx.lineTo(cx, h - 16); sCtx.moveTo(16, cy); sCtx.lineTo(w - 16, cy); sCtx.stroke();
-  sCtx.beginPath(); sCtx.setLineDash([4, 4]);
-  sCtx.ellipse(cx, cy + baseRadius * 0.72, baseRadius * 0.92, baseRadius * 0.24, 0, 0, Math.PI * 2);
-  sCtx.stroke(); sCtx.setLineDash([]);
-
-  const project = (p3) => {
-    const persp = dim === 2 ? 1 : 3.6 / (3.6 - p3[2]);
-    return { x: p3[0], y: p3[1], z: p3[2], sx: cx + p3[0]*baseRadius*persp, sy: cy + p3[1]*baseRadius*persp };
-  };
-
-  const lightDir = [0.45, -0.62, 0.64];
-  const facesToDraw = [], labelVerts = [];
-
+  // Outer faceted grey plates splitting outward along their face normals
   if (dim === 3) {
-    // Inner architectural core revealed as the outer grey faceted faces split open
-    if (effExplode > 0.08 && subLevel === 0) {
+    subdivideTetra(TETRA_VERTS, subLevel).forEach((tVerts) => {
+      const tc = [0,1,2].map((k) => (tVerts[0][k] + tVerts[1][k] + tVerts[2][k] + tVerts[3][k]) * 0.25);
       TETRA_FACE_IDX.forEach((fIdx) => {
-        const rotPts = fIdx.map((vi) => rotate3D(TETRA_VERTS[vi].map((c) => -c * 0.34), rotX, effRotY));
-        const projPts = rotPts.map(project);
-        const avgZ = (rotPts[0][2] + rotPts[1][2] + rotPts[2][2]) / 3;
-        facesToDraw.push({ pts: projPts, avgZ, ndl: 0.4, id: 'CORE', dual: false, core: true });
-      });
-    }
-
-    subdivideTetra(TETRA_VERTS, subLevel).forEach((tVerts, tIdx) => {
-      const tc = [0,1,2].map((k) => (tVerts[0][k]+tVerts[1][k]+tVerts[2][k]+tVerts[3][k])*0.25);
-      TETRA_FACE_IDX.forEach((fIdx, fi) => {
         const rawPts = fIdx.map((vi) => tVerts[vi]);
-        const fc = [0,1,2].map((k) => (rawPts[0][k]+rawPts[1][k]+rawPts[2][k])/3);
-        const dir = [0,1,2].map((k) => fc[k] - tc[k] + tc[k]*0.65);
+        const fc = [0,1,2].map((k) => (rawPts[0][k] + rawPts[1][k] + rawPts[2][k]) / 3);
+        const dir = [0,1,2].map((k) => fc[k] - tc[k] + tc[k] * 0.65);
         const dLen = Math.hypot(...dir) || 1;
-        const rotPts = rawPts.map((pt) => rotate3D([0,1,2].map((k) => pt[k] + (dir[k]/dLen)*effExplode*0.45), rotX, effRotY));
-        const projPts = rotPts.map(project);
-        const avgZ = (rotPts[0][2]+rotPts[1][2]+rotPts[2][2])/3;
-        const e1 = [0,1,2].map((k) => rotPts[1][k]-rotPts[0][k]);
-        const e2 = [0,1,2].map((k) => rotPts[2][k]-rotPts[0][k]);
-        let nx = e1[1]*e2[2]-e1[2]*e2[1], ny = e1[2]*e2[0]-e1[0]*e2[2], nz = e1[0]*e2[1]-e1[1]*e2[0];
-        const nl = Math.hypot(nx,ny,nz) || 1;
-        const ndl = Math.abs((nx/nl)*lightDir[0] + (ny/nl)*lightDir[1] + (nz/nl)*lightDir[2]);
-        facesToDraw.push({ pts: projPts, avgZ, ndl, id: `F${tIdx*4+fi}`, dual: false });
+        const rotPts = rawPts.map((pt) => rotate3D([0,1,2].map((k) => pt[k] + (dir[k] / dLen) * splitAmt * 0.55), mRotX, mRotY));
+        const projPts = rotPts.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2] }; });
+        const avgZ = (rotPts[0][2] + rotPts[1][2] + rotPts[2][2]) / 3;
+        const e1 = [0,1,2].map((k) => rotPts[1][k] - rotPts[0][k]);
+        const e2 = [0,1,2].map((k) => rotPts[2][k] - rotPts[0][k]);
+        const nx = e1[1]*e2[2] - e1[2]*e2[1], ny = e1[2]*e2[0] - e1[0]*e2[2], nz = e1[0]*e2[1] - e1[1]*e2[0];
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        const ndl = Math.abs((nx/nl)*light[0] + (ny/nl)*light[1] + (nz/nl)*light[2]);
+        mFaces.push({ pts: projPts, avgZ, ndl, core: false, dual: false });
       });
-    });
-    TETRA_VERTS.forEach((v, i) => {
-      const r = rotate3D(v.map((c) => c*(1 + effExplode*0.35)), rotX, effRotY);
-      labelVerts.push({ ...project(r), idx: i, raw: r });
     });
     if (showDual) {
-      const dv = TETRA_VERTS.map((v) => rotate3D([-v[0],-v[1],-v[2]], rotX, effRotY)).map(project);
+      const dv = TETRA_VERTS.map((v) => rotate3D([-v[0], -v[1], -v[2]], mRotX, mRotY)).map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2] }; });
       TETRA_FACE_IDX.forEach((fIdx) => {
         const pts = fIdx.map((vi) => dv[vi]);
-        facesToDraw.push({ pts, avgZ: (pts[0].z+pts[1].z+pts[2].z)/3, ndl: 0.5, id: 'DUAL', dual: true });
+        mFaces.push({ pts, avgZ: (pts[0].z + pts[1].z + pts[2].z) / 3, ndl: 0.5, core: false, dual: true });
       });
     }
-  } else if (dim === 4) {
+  } else {
     const cXW = Math.cos(theta), sXW = Math.sin(theta);
     const rot4 = PENTA_VERTS.map((v) => {
-      const nx = v[0]*cXW - v[3]*sXW, nw = v[0]*sXW + v[3]*cXW, p4 = 2.5/(2.5 - nw);
-      return rotate3D([nx*p4, v[1]*p4, v[2]*p4], rotX, effRotY);
+      const nx = v[0]*cXW - v[3]*sXW, nw = v[0]*sXW + v[3]*cXW, p4 = 2.5 / (2.5 - nw);
+      return rotate3D([nx*p4, v[1]*p4, v[2]*p4], mRotX, mRotY);
     });
-    const proj4 = rot4.map(project);
-    proj4.forEach((p, i) => labelVerts.push({ ...p, idx: i, raw: rot4[i] }));
-    PENTA_FACES.forEach((f, fi) => {
+    const proj4 = rot4.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2] }; });
+    PENTA_FACES.forEach((f) => {
       const pts = f.map((vi) => proj4[vi]);
-      const avgZ = (pts[0].z+pts[1].z+pts[2].z)/3;
-      facesToDraw.push({ pts, avgZ, ndl: 0.35 + (avgZ+1)*0.3, id: `C${fi}`, dual: false });
+      const avgZ = (pts[0].z + pts[1].z + pts[2].z) / 3;
+      mFaces.push({ pts, avgZ, ndl: 0.35 + (avgZ + 1) * 0.3, core: false, dual: false });
     });
-  } else {
-    const c = Math.cos(theta), s = Math.sin(theta);
-    const rot2 = TRI_VERTS.map((v) => [v[0]*c - v[1]*s, v[0]*s + v[1]*c, 0]);
-    const proj2 = rot2.map(project);
-    proj2.forEach((p, i) => labelVerts.push({ ...p, idx: i, raw: rot2[i] }));
-    facesToDraw.push({ pts: proj2, avgZ: 0, ndl: 0.72, id: 'F0', dual: false });
   }
 
-  facesToDraw.sort((a, b) => a.avgZ - b.avgZ);
-  let hoveredFace = null;
-  for (let i = facesToDraw.length - 1; i >= 0; i--) {
-    if (!facesToDraw[i].dual && pointInTri(pointerX, pointerY, facesToDraw[i].pts[0], facesToDraw[i].pts[1], facesToDraw[i].pts[2])) {
-      hoveredFace = facesToDraw[i]; break;
-    }
-  }
-
-  // Draw chromatic dispersion spectrum on moving edges
-  function strokeSpectralEdge(p1, p2, depth, edgeSeed, isHot) {
-    const dx = p2.sx - p1.sx, dy = p2.sy - p1.sy;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len;
-    const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-    const baseHue = ((theta * 85 + effRotY * 65 + angleDeg * 0.9 + edgeSeed * 37) % 360 + 360) % 360;
-    const spread = Math.min(3.4, 0.9 + edgeMotionEnergy * 1.45);
-
-    if (showSpectrum && !isHot) {
-      // Optical dispersion fringes perpendicular to the moving edge
-      sCtx.save();
-      sCtx.globalCompositeOperation = 'lighter';
-      const bands = [
-        { off: -spread, hue: (baseHue + 0) % 360, alpha: 0.42 },
-        { off:  0,      hue: (baseHue + 115) % 360, alpha: 0.55 },
-        { off:  spread, hue: (baseHue + 230) % 360, alpha: 0.42 }
-      ];
-      for (const b of bands) {
-        const g = sCtx.createLinearGradient(p1.sx, p1.sy, p2.sx, p2.sy);
-        g.addColorStop(0, `hsla(${b.hue}, 96%, 62%, ${(b.alpha * (0.45 + depth * 0.55)).toFixed(2)})`);
-        g.addColorStop(0.5, `hsla(${(b.hue + 55) % 360}, 98%, 68%, ${(b.alpha * (0.55 + depth * 0.45)).toFixed(2)})`);
-        g.addColorStop(1, `hsla(${(b.hue + 110) % 360}, 96%, 62%, ${(b.alpha * (0.45 + depth * 0.55)).toFixed(2)})`);
-        sCtx.strokeStyle = g;
-        sCtx.lineWidth = 1.15;
-        sCtx.beginPath();
-        sCtx.moveTo(p1.sx + nx * b.off, p1.sy + ny * b.off);
-        sCtx.lineTo(p2.sx + nx * b.off, p2.sy + ny * b.off);
-        sCtx.stroke();
-      }
-      sCtx.restore();
-    }
-
-    // Crisp core edge stroke (spectral gradient when SPEC on, monochrome otherwise)
-    if (isHot) {
-      sCtx.strokeStyle = '#FF4D00';
-      sCtx.lineWidth = 1.75;
-    } else if (showSpectrum) {
-      const cg = sCtx.createLinearGradient(p1.sx, p1.sy, p2.sx, p2.sy);
-      cg.addColorStop(0, `hsla(${baseHue}, 90%, 76%, ${(0.55 + depth * 0.45).toFixed(2)})`);
-      cg.addColorStop(0.5, `hsla(${(baseHue + 95) % 360}, 95%, 82%, ${(0.65 + depth * 0.35).toFixed(2)})`);
-      cg.addColorStop(1, `hsla(${(baseHue + 190) % 360}, 90%, 76%, ${(0.55 + depth * 0.45).toFixed(2)})`);
-      sCtx.strokeStyle = cg;
-      sCtx.lineWidth = 1.25;
-    } else {
-      sCtx.strokeStyle = `rgba(244,244,245,${(0.35 + depth * 0.55).toFixed(2)})`;
-      sCtx.lineWidth = 1;
-    }
-    sCtx.beginPath();
-    sCtx.moveTo(p1.sx, p1.sy);
-    sCtx.lineTo(p2.sx, p2.sy);
-    sCtx.stroke();
-  }
-
-  for (let fi = 0; fi < facesToDraw.length; fi++) {
-    const f = facesToDraw[fi];
-    const [a, b, c] = f.pts, isHot = f === hoveredFace;
+  mFaces.sort((a, b) => a.avgZ - b.avgZ);
+  for (const f of mFaces) {
+    const [a, b, c] = f.pts;
     sCtx.beginPath(); sCtx.moveTo(a.sx, a.sy); sCtx.lineTo(b.sx, b.sy); sCtx.lineTo(c.sx, c.sy); sCtx.closePath();
     if (f.dual) {
-      sCtx.setLineDash([4, 3]); sCtx.strokeStyle = 'rgba(255,77,0,0.8)'; sCtx.lineWidth = 1.1; sCtx.stroke(); sCtx.setLineDash([]); continue;
-    }
-    if (f.core) {
-      sCtx.fillStyle = 'rgba(20, 20, 24, 0.94)';
+      sCtx.setLineDash([4, 3]); sCtx.strokeStyle = 'rgba(255, 77, 0, 0.78)'; sCtx.lineWidth = 1.1; sCtx.stroke(); sCtx.setLineDash([]);
+    } else if (f.core) {
+      sCtx.fillStyle = 'rgba(20, 20, 24, 0.94)'; sCtx.fill();
+      sCtx.strokeStyle = 'rgba(255, 77, 0, 0.76)'; sCtx.lineWidth = 1.05; sCtx.stroke();
+    } else {
+      const g = Math.round(44 + f.ndl * 148);
+      sCtx.fillStyle = dim === 4 ? `rgba(${g}, ${g}, ${g + 4}, 0.28)` : `rgba(${g}, ${g}, ${g + 4}, 0.90)`;
       sCtx.fill();
-      sCtx.strokeStyle = 'rgba(255, 77, 0, 0.78)';
-      sCtx.lineWidth = 1.05;
-      sCtx.stroke();
-      continue;
+      sCtx.strokeStyle = `rgba(244, 244, 245, ${(0.35 + f.ndl * 0.55).toFixed(2)})`;
+      sCtx.lineWidth = 1.1; sCtx.stroke();
     }
-    if (shadeMode === 'faceted') {
-      const lum = Math.round(44 + f.ndl * 146);
-      sCtx.fillStyle = isHot ? 'rgba(255,77,0,0.42)' : dim === 4 ? `rgba(${lum},${lum},${lum+5},0.28)` : `rgba(${lum},${lum},${lum+4},0.92)`;
-      sCtx.fill();
-    } else if (shadeMode === 'xray') {
-      sCtx.fillStyle = isHot ? 'rgba(255,77,0,0.22)' : 'rgba(244,244,245,0.06)';
-      sCtx.fill();
-    }
-    strokeSpectralEdge(a, b, f.ndl, fi * 3 + 0, isHot);
-    strokeSpectralEdge(b, c, f.ndl, fi * 3 + 1, isHot);
-    strokeSpectralEdge(c, a, f.ndl, fi * 3 + 2, isHot);
   }
-
-  let hoveredV = null, minD = 26;
-  for (const v of labelVerts) { const d = Math.hypot(v.sx - pointerX, v.sy - pointerY); if (d < minD) { minD = d; hoveredV = v; } }
-  sCtx.font = '10px "JetBrains Mono", monospace';
-  for (const v of labelVerts) {
-    const isHot = v === hoveredV;
-    sCtx.fillStyle = isHot ? '#FF4D00' : '#F4F4F5';
-    sCtx.beginPath(); sCtx.arc(v.sx, v.sy, isHot ? 4.5 : 2.6, 0, Math.PI * 2); sCtx.fill();
-    sCtx.fillStyle = isHot ? '#FF4D00' : '#A1A1AA';
-    sCtx.fillText(`v${v.idx}`, v.sx + 7, v.sy - 5);
-  }
-
-  hudAngle.textContent = `${(((effRotY % (Math.PI*2)) + Math.PI*2) % (Math.PI*2)).toFixed(2)} rad`;
-  hudVertex.textContent = hoveredV
-    ? `v${hoveredV.idx} [${hoveredV.raw[0].toFixed(2)}, ${hoveredV.raw[1].toFixed(2)}, ${hoveredV.raw[2].toFixed(2)}]`
-    : hoveredFace ? `FACE ${hoveredFace.id} • LUM ${(hoveredFace.ndl*100).toFixed(0)}%`
-    : 'DRAG TO ORBIT • SCROLL TO EXPLODE';
 
   cadRaf = requestAnimationFrame(drawSimplex);
 }
+
+// Track window pointer for gentle 3D background Simplex parallax tilt
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'touch') { pointerX = e.clientX; pointerY = e.clientY; }
+});
 
 function startSimplexLoop() { if (!cadRaf && cadVisible && !document.hidden) { lastFrameT = performance.now(); cadRaf = requestAnimationFrame(drawSimplex); } }
 
