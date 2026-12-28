@@ -145,8 +145,8 @@
   }
 
   /* ==================== FOREGROUND SHELL ==================== */
-  .app-shell { position: relative; z-index: 10; width: 100%; padding-top: 56px; }
-  section[id] { scroll-margin-top: 56px; }
+  .app-shell { position: relative; z-index: 10; width: 100%; padding-top: 64px; }
+  section[id] { scroll-margin-top: 64px; }
 
   .container {
     width: 100%;
@@ -214,7 +214,7 @@
     left: 0;
     right: 0;
     z-index: 60;
-    height: 56px;
+    height: 64px;
     background: var(--bg-canvas);
     border-bottom: 1px solid var(--border-subtle);
   }
@@ -257,7 +257,7 @@
     color: var(--ink-primary);
     flex-shrink: 0;
   }
-  .brand svg { width: 24px; height: 24px; display: block; }
+  .brand svg { width: 48px; height: 48px; display: block; flex-shrink: 0; }
 
   .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
   .nav-links a {
@@ -1243,7 +1243,7 @@
     .nav-links, .status-pill-text, .btn-nav { display: none; }
     .mobile-menu-btn { display: inline-flex; }
     .mobile-drawer {
-      position: fixed; top: 56px; left: 0; right: 0; z-index: 55;
+      position: fixed; top: 64px; left: 0; right: 0; z-index: 55;
       padding: 16px; border-bottom: 1px solid var(--border-strong);
     }
     .mobile-drawer a { padding: 12px 0; font-size: 14px; }
