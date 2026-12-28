@@ -1910,62 +1910,46 @@
             </div>
           </article>
 
-          <!-- Card 1: Pay-As-You-Go API -->
-          <article class="stack-card theme-obsidian tier-card" data-tier="payg" style="--card-idx:1;">
+          <!-- Card 1: Unified Pay-As-You-Go API & Production Cluster Card -->
+          <article class="stack-card theme-alabaster" style="--card-idx:1;">
             <div class="sc-left">
-              <div class="sc-eyebrow"><span class="tier-badge" style="margin:0;">ON-DEMAND API</span></div>
-              <h3 class="sc-title">Pay-As-You-Go API.</h3>
-              <div class="tier-price tabular" style="margin-top:0;">$0.18 <span style="font-size:14px;color:var(--ink-muted);font-weight:400;">/ 1M input • $0.54 / 1M output</span></div>
-              <p class="sc-desc">Self-serve H100 SXM5 inference pools with zero data retention and strict FSM JSON enforcement out of the box.</p>
-              <button type="button" class="sc-cta-pill" data-open-modal="key">Generate API Key &rarr;</button>
-            </div>
-            <div class="sc-right">
-              <div class="vault-list">
-                <div class="vault-row"><span>Shared H100 SXM5 Pool</span><span class="vault-pill">5,000 RPM</span></div>
-                <div class="vault-row"><span>Contractual Uptime SLA</span><span class="vault-pill">99.9%</span></div>
-                <div class="vault-row"><span>FSM JSON Schema Bitmask</span><span class="vault-pill">Included</span></div>
-                <div class="vault-row"><span>Zero Data Retention</span><span class="vault-pill">Strict</span></div>
+              <div class="sc-eyebrow">PLANS // ON-DEMAND &amp; DEDICATED</div>
+              <h3 class="sc-title">Pay-As-You-Go &amp; Production Cluster.</h3>
+              <p class="sc-desc">Start instantly with zero-retention H100 API pools, or lock in dedicated GPU slices with sub-15ms P99 latency as volume scales.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
+                <button type="button" class="sc-cta-pill" data-open-modal="key">Generate API Key &rarr;</button>
+                <button type="button" class="sc-cta-pill" style="background:transparent;color:#09090B;border:1px solid #09090B;" data-open-modal="key">Provision Cluster &rarr;</button>
               </div>
             </div>
-          </article>
+            <div class="sc-right" style="padding:16px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+                <div class="tier-card" data-tier="payg" style="padding:18px;border:1px solid var(--border-subtle);border-radius:8px;gap:14px;background:#09090B;">
+                  <div>
+                    <span class="tier-badge" style="margin-bottom:8px;">ON-DEMAND API</span>
+                    <div class="mono" style="font-size:14px;font-weight:600;color:#F4F4F5;">Pay-As-You-Go API</div>
+                    <div class="tier-price tabular" style="font-size:1.35rem;margin-top:6px;">$0.18 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span></div>
+                    <div class="tier-rate-note tabular">$0.54 / 1M out • 5,000 RPM</div>
+                    <ul class="tier-features" style="margin-top:12px;padding-top:12px;gap:6px;">
+                      <li>Shared H100 SXM5 pools</li>
+                      <li>99.9% SLA &amp; zero retention</li>
+                      <li>FSM JSON Schema bitmask</li>
+                    </ul>
+                  </div>
+                </div>
 
-          <!-- Card 2: Production Cluster -->
-          <article class="stack-card theme-forest tier-card recommended" data-tier="cluster" style="--card-idx:2;">
-            <div class="sc-left">
-              <div class="sc-eyebrow"><span class="tier-badge" style="margin:0;">RECOMMENDED FOR VOLUME</span></div>
-              <h3 class="sc-title">Production Cluster.</h3>
-              <div class="tier-price tabular" style="margin-top:0;">$2,400 <span style="font-size:14px;color:var(--ink-muted);font-weight:400;">/ month • dedicated throughput</span></div>
-              <p class="sc-desc">Dedicated GPU slices with custom LoRA hot-swapping, private cloud peering, and sub-15ms P99 latency guarantees.</p>
-              <button type="button" class="sc-cta-pill" data-open-modal="key">Provision Cluster &rarr;</button>
-            </div>
-            <div class="sc-right">
-              <div class="vault-list">
-                <div class="vault-row"><span>P99 Time to First Token</span><span class="vault-pill">&lt;15 ms</span></div>
-                <div class="vault-row"><span>Custom LoRA Hot-Swap</span><span class="vault-pill">&lt;12 ms</span></div>
-                <div class="vault-row"><span>AWS PrivateLink / GCP PSC</span><span class="vault-pill">Active</span></div>
-                <div class="vault-row"><span>24/7 Slack + PagerDuty SLA</span><span class="vault-pill">99.99%</span></div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Card 3: Dedicated Sovereign (Cohere Alabaster Front Card) -->
-          <article class="stack-card theme-alabaster tier-card" data-tier="sovereign" style="--card-idx:3;">
-            <div class="sc-left">
-              <div class="sc-eyebrow"><span class="tier-badge" style="margin:0;border-color:#09090B;color:#09090B;">ENTERPRISE SOVEREIGN</span></div>
-              <h3 class="sc-title">Scalable, air-gapped sovereign deployment.</h3>
-              <p class="sc-desc">Deploy inside single-tenant VPCs or bare-metal on-premise racks with NVIDIA H100 Confidential Computing and full compliance BAAs.</p>
-              <button type="button" class="sc-cta-pill" data-open-modal="key">Schedule Architecture Review &rarr;</button>
-            </div>
-            <div class="sc-right">
-              <div class="mono" style="font-size:11px;color:var(--ink-muted);margin-bottom:12px;display:flex;justify-content:space-between;">
-                <span>SOVEREIGN VAULT STATUS</span>
-                <span style="color:#10B981;">● ZERO EGRESS</span>
-              </div>
-              <div class="vault-list">
-                <div class="vault-row"><span>NVIDIA H100 CC Enclave</span><span class="vault-pill">Ready</span></div>
-                <div class="vault-row"><span>Air-Gapped OCI / Nix Bundle</span><span class="vault-pill">Ready</span></div>
-                <div class="vault-row"><span>SOC2 Type II • ISO 27001 • HIPAA</span><span class="vault-pill">Verified</span></div>
-                <div class="vault-row"><span>Forward Deployed ML Engineer</span><span class="vault-pill">Assigned</span></div>
+                <div class="tier-card recommended" data-tier="cluster" style="padding:18px;border:1px solid var(--border-subtle);border-radius:8px;gap:14px;background:#111114;">
+                  <div>
+                    <span class="tier-badge" style="margin-bottom:8px;">RECOMMENDED FOR VOLUME</span>
+                    <div class="mono" style="font-size:14px;font-weight:600;color:#F4F4F5;">Production Cluster</div>
+                    <div class="tier-price tabular" style="font-size:1.35rem;margin-top:6px;">$2,400 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span></div>
+                    <div class="tier-rate-note tabular">Dedicated slices • Flat spend</div>
+                    <ul class="tier-features" style="margin-top:12px;padding-top:12px;gap:6px;">
+                      <li>&lt;15ms P99 TTFT • 99.99% SLA</li>
+                      <li>&lt;12ms LoRA hot-swapping</li>
+                      <li>PrivateLink + 24/7 PagerDuty</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
@@ -3556,16 +3540,16 @@ function updateEstimator() {
   volLabel.textContent = `${fmtCompact(reqs)} req / mo`;
   estTokens.textContent = fmtCompact(totalTok);
   estPayg.textContent = `$${Math.round(paygCost).toLocaleString()}/mo`;
-  estCluster.textContent = totalTok > 60e9 ? 'Custom' : `$${clusterCost.toLocaleString()}/mo`;
+  estCluster.textContent = `$${clusterCost.toLocaleString()}/mo`;
 
-  const recTier = totalTok > 60e9 ? 'sovereign' : paygCost >= clusterCost ? 'cluster' : 'payg';
-  estSavings.textContent = recTier === 'sovereign' ? 'SOVEREIGN OPTIMAL' : recTier === 'cluster' ? `SAVE $${Math.round(paygCost - clusterCost).toLocaleString()}/mo` : 'PAYG MOST ECONOMICAL';
+  const recTier = paygCost >= clusterCost ? 'cluster' : 'payg';
+  estSavings.textContent = recTier === 'cluster' ? `SAVE $${Math.round(paygCost - clusterCost).toLocaleString()}/mo` : 'PAYG MOST ECONOMICAL';
 
   document.querySelectorAll('.tier-card').forEach((card) => {
     const isRec = card.dataset.tier === recTier;
     card.classList.toggle('recommended', isRec);
     card.querySelector('.tier-badge').textContent = isRec ? 'RECOMMENDED FOR VOLUME'
-      : card.dataset.tier === 'payg' ? 'ON-DEMAND API' : card.dataset.tier === 'cluster' ? 'DEDICATED CLUSTER' : 'ENTERPRISE SOVEREIGN';
+      : card.dataset.tier === 'payg' ? 'ON-DEMAND API' : 'DEDICATED CLUSTER';
   });
 }
 
