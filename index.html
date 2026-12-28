@@ -1561,8 +1561,8 @@
             </div>
 
             <div class="cad-ctrl-cell">
-              <div class="ctrl-label tabular"><label for="cad-explode">FACE EXPLODE</label><span id="cad-explode-val">0.10</span></div>
-              <input id="cad-explode" class="range-input" type="range" min="0" max="1.0" step="0.02" value="0.10" />
+              <div class="ctrl-label tabular"><label for="cad-explode">FACE EXPLODE</label><span id="cad-explode-val">0.38</span></div>
+              <input id="cad-explode" class="range-input" type="range" min="0" max="1.0" step="0.02" value="0.38" />
             </div>
           </div>
         </div>
@@ -2790,7 +2790,7 @@ for (let i=0;i<5;i++) for (let j=i+1;j<5;j++) for (let k=j+1;k<5;k++) PENTA_FACE
 const TRI_VERTS = [[0,-1,0],[Math.sqrt(3)/2,0.5,0],[-Math.sqrt(3)/2,0.5,0]];
 
 let dim = 3, shadeMode = 'faceted', subLevel = 0, showDual = false, showSpectrum = false;
-let angSpeed = 0.55, explodeAmt = 0.10, scrollExplode = 0, scrollSpin = 0, zoom = 1.0;
+let angSpeed = 0.55, explodeAmt = 0.38, scrollExplode = 0, scrollSpin = 0, zoom = 1.0;
 let paused = isReducedMotion, theta = 0, rotX = 0.42, rotY = 0.58, velX = 0, velY = 0;
 let prevEffRotY = 0.58, edgeMotionEnergy = 0.4;
 let dragging = false, dragX = 0, dragY = 0, pointerX = -999, pointerY = -999;
@@ -2847,57 +2847,59 @@ function drawSimplex(now) {
   const w = cadViewport.clientWidth, h = cadViewport.clientHeight;
   sCtx.clearRect(0, 0, w, h);
 
-  // Mobile hovering X-RAY mode: seamless continuous 3D Tetrahedron <-> 4D Pentachoron morph, zero spectrum
+  // Mobile hovering 3D Faceted Grey Split-Open Simplex (with revealed inner core, no spectrum)
   if (isMobileBg) {
     const t = now * 0.001;
-    const hoverY = Math.sin(t * 0.95) * 14;
-    const morph4D = 0.5 - 0.5 * Math.cos(t * 0.48); // smooth 0 (3D) <-> 1 (4D)
+    const hoverY = Math.sin(t * 0.9) * 12;
+    const splitAmt = 0.36 + Math.sin(t * 0.65) * 0.14 + Math.min(0.42, scrollExplode * 0.7);
     const cx = w * 0.5, cy = h * 0.48 + hoverY;
-    const rad = Math.min(w, h) * 0.36;
-    const cXW = Math.cos(theta * 0.95), sXW = Math.sin(theta * 0.95);
+    const rad = Math.min(w, h) * 0.34;
+    const mRotX = rotX + scrollSpin * 0.35, mRotY = rotY + scrollSpin;
+    const light = [0.46, -0.58, 0.67];
+    const mFaces = [];
 
-    // Blend 3D Tetra vertices smoothly into 4D Pentachoron vertices
-    const vertsM = PENTA_VERTS.map((p4, i) => {
-      const base3 = i < 4 ? TETRA_VERTS[i] : [0, 0, 0];
-      const vx = base3[0] + (p4[0] - base3[0]) * morph4D;
-      const vy = base3[1] + (p4[1] - base3[1]) * morph4D;
-      const vz = base3[2] + (p4[2] - base3[2]) * morph4D;
-      const vw = p4[3] * morph4D;
-      // Rotate in 4D XW plane weighted by morph4D
-      const nx = vx * (1 - morph4D + morph4D * cXW) - vw * sXW * morph4D;
-      const nw = vx * sXW * morph4D + vw * cXW;
-      const persp4 = 2.6 / (2.6 - nw * morph4D);
-      const r3 = rotate3D([nx * persp4, vy * persp4, vz * persp4], rotX + scrollSpin * 0.35, rotY + scrollSpin);
-      const persp3 = 3.6 / (3.6 - r3[2]);
-      return { sx: cx + r3[0] * rad * persp3, sy: cy + r3[1] * rad * persp3, z: r3[2], idx: i };
+    // Inner precision core revealed when outer grey plates split open
+    TETRA_FACE_IDX.forEach((fIdx) => {
+      const rotPts = fIdx.map((vi) => rotate3D(TETRA_VERTS[vi].map((c) => -c * 0.36), mRotX, mRotY));
+      const projPts = rotPts.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2] }; });
+      const avgZ = (rotPts[0][2] + rotPts[1][2] + rotPts[2][2]) / 3;
+      mFaces.push({ pts: projPts, avgZ, ndl: 0.4, core: true });
     });
 
-    // Sort all 10 faces back-to-front; faces using vertex 4 fade in smoothly with morph4D
-    const mFaces = PENTA_FACES.map((f) => {
-      const usesV4 = f[0] === 4 || f[1] === 4 || f[2] === 4;
-      const pts = f.map((vi) => vertsM[vi]);
-      const avgZ = (pts[0].z + pts[1].z + pts[2].z) / 3;
-      const alpha = usesV4 ? morph4D : 1;
-      return { pts, avgZ, alpha };
-    }).sort((a, b) => a.avgZ - b.avgZ);
+    // 4 outer faceted grey plates splitting outward along their face normals
+    TETRA_FACE_IDX.forEach((fIdx) => {
+      const rawPts = fIdx.map((vi) => TETRA_VERTS[vi]);
+      const fc = [0,1,2].map((k) => (rawPts[0][k] + rawPts[1][k] + rawPts[2][k]) / 3);
+      const dLen = Math.hypot(...fc) || 1;
+      const rotPts = rawPts.map((pt) => rotate3D([0,1,2].map((k) => pt[k] + (fc[k] / dLen) * splitAmt * 0.55), mRotX, mRotY));
+      const projPts = rotPts.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2] }; });
+      const avgZ = (rotPts[0][2] + rotPts[1][2] + rotPts[2][2]) / 3;
+      const e1 = [0,1,2].map((k) => rotPts[1][k] - rotPts[0][k]);
+      const e2 = [0,1,2].map((k) => rotPts[2][k] - rotPts[0][k]);
+      const nx = e1[1]*e2[2] - e1[2]*e2[1], ny = e1[2]*e2[0] - e1[0]*e2[2], nz = e1[0]*e2[1] - e1[1]*e2[0];
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const ndl = Math.abs((nx/nl)*light[0] + (ny/nl)*light[1] + (nz/nl)*light[2]);
+      mFaces.push({ pts: projPts, avgZ, ndl, core: false });
+    });
 
+    mFaces.sort((a, b) => a.avgZ - b.avgZ);
     for (const f of mFaces) {
-      if (f.alpha < 0.02) continue;
       const [a, b, c] = f.pts;
       sCtx.beginPath(); sCtx.moveTo(a.sx, a.sy); sCtx.lineTo(b.sx, b.sy); sCtx.lineTo(c.sx, c.sy); sCtx.closePath();
-      sCtx.fillStyle = `rgba(244, 244, 245, ${(0.045 * f.alpha).toFixed(3)})`;
-      sCtx.fill();
-      sCtx.strokeStyle = `rgba(244, 244, 245, ${(0.52 * f.alpha).toFixed(3)})`;
-      sCtx.lineWidth = 1;
-      sCtx.stroke();
-    }
-
-    // Crisp vertex dots (5th vertex emerges smoothly with morph4D)
-    for (const v of vertsM) {
-      const va = v.idx === 4 ? morph4D : 1;
-      if (va < 0.05) continue;
-      sCtx.fillStyle = v.idx === 4 ? `rgba(255, 77, 0, ${va.toFixed(2)})` : `rgba(244, 244, 245, ${va.toFixed(2)})`;
-      sCtx.beginPath(); sCtx.arc(v.sx, v.sy, v.idx === 4 ? 3 : 2.2, 0, Math.PI * 2); sCtx.fill();
+      if (f.core) {
+        sCtx.fillStyle = 'rgba(24, 24, 28, 0.92)';
+        sCtx.fill();
+        sCtx.strokeStyle = 'rgba(255, 77, 0, 0.72)';
+        sCtx.lineWidth = 1;
+        sCtx.stroke();
+      } else {
+        const g = Math.round(42 + f.ndl * 148);
+        sCtx.fillStyle = `rgba(${g}, ${g}, ${g + 4}, 0.90)`;
+        sCtx.fill();
+        sCtx.strokeStyle = `rgba(244, 244, 245, ${(0.35 + f.ndl * 0.55).toFixed(2)})`;
+        sCtx.lineWidth = 1.1;
+        sCtx.stroke();
+      }
     }
 
     cadRaf = requestAnimationFrame(drawSimplex);
@@ -2905,7 +2907,9 @@ function drawSimplex(now) {
   }
 
   const cx = w * 0.5, cy = h * 0.53, baseRadius = Math.min(w, h) * 0.34 * zoom;
-  const effRotY = rotY + scrollSpin, effExplode = Math.min(1.15, explodeAmt + scrollExplode);
+  const effRotY = rotY + scrollSpin;
+  const breath = paused ? 0 : Math.sin(now * 0.0011) * 0.06;
+  const effExplode = Math.min(1.25, Math.max(0, explodeAmt + breath + scrollExplode));
   const deltaRot = Math.abs(effRotY - prevEffRotY) + Math.abs(velX) + Math.abs(velY);
   prevEffRotY = effRotY;
   edgeMotionEnergy = edgeMotionEnergy * 0.9 + Math.min(2.2, deltaRot * 28 + (paused ? 0 : angSpeed * 0.55)) * 0.1;
@@ -2925,6 +2929,16 @@ function drawSimplex(now) {
   const facesToDraw = [], labelVerts = [];
 
   if (dim === 3) {
+    // Inner architectural core revealed as the outer grey faceted faces split open
+    if (effExplode > 0.08 && subLevel === 0) {
+      TETRA_FACE_IDX.forEach((fIdx) => {
+        const rotPts = fIdx.map((vi) => rotate3D(TETRA_VERTS[vi].map((c) => -c * 0.34), rotX, effRotY));
+        const projPts = rotPts.map(project);
+        const avgZ = (rotPts[0][2] + rotPts[1][2] + rotPts[2][2]) / 3;
+        facesToDraw.push({ pts: projPts, avgZ, ndl: 0.4, id: 'CORE', dual: false, core: true });
+      });
+    }
+
     subdivideTetra(TETRA_VERTS, subLevel).forEach((tVerts, tIdx) => {
       const tc = [0,1,2].map((k) => (tVerts[0][k]+tVerts[1][k]+tVerts[2][k]+tVerts[3][k])*0.25);
       TETRA_FACE_IDX.forEach((fIdx, fi) => {
@@ -3044,9 +3058,17 @@ function drawSimplex(now) {
     if (f.dual) {
       sCtx.setLineDash([4, 3]); sCtx.strokeStyle = 'rgba(255,77,0,0.8)'; sCtx.lineWidth = 1.1; sCtx.stroke(); sCtx.setLineDash([]); continue;
     }
+    if (f.core) {
+      sCtx.fillStyle = 'rgba(20, 20, 24, 0.94)';
+      sCtx.fill();
+      sCtx.strokeStyle = 'rgba(255, 77, 0, 0.78)';
+      sCtx.lineWidth = 1.05;
+      sCtx.stroke();
+      continue;
+    }
     if (shadeMode === 'faceted') {
-      const lum = Math.round(16 + f.ndl * 68);
-      sCtx.fillStyle = isHot ? 'rgba(255,77,0,0.4)' : dim === 4 ? `rgba(${lum},${lum},${lum+4},0.22)` : `rgba(${lum},${lum},${lum+3},0.84)`;
+      const lum = Math.round(44 + f.ndl * 146);
+      sCtx.fillStyle = isHot ? 'rgba(255,77,0,0.42)' : dim === 4 ? `rgba(${lum},${lum},${lum+5},0.28)` : `rgba(${lum},${lum},${lum+4},0.92)`;
       sCtx.fill();
     } else if (shadeMode === 'xray') {
       sCtx.fillStyle = isHot ? 'rgba(255,77,0,0.22)' : 'rgba(244,244,245,0.06)';
@@ -3103,7 +3125,7 @@ pauseBtn.addEventListener('click', () => { paused = !paused; pauseBtn.textConten
 resetBtn.addEventListener('click', () => {
   dim = 3; shadeMode = 'faceted'; subLevel = 0; showDual = false; zoom = 1; theta = 0; rotX = 0.42; rotY = 0.58; velX = 0; velY = 0;
   angSpeed = 0.55; speedInput.value = '0.55'; speedVal.textContent = '0.55 rad/s';
-  explodeAmt = 0.10; explodeInput.value = '0.10'; explodeVal.textContent = '0.10';
+  explodeAmt = 0.38; explodeInput.value = '0.38'; explodeVal.textContent = '0.38';
   dualBtn.classList.remove('active');
   document.querySelectorAll('[data-dim]').forEach((b) => b.classList.toggle('active', b.dataset.dim === '3'));
   document.querySelectorAll('[data-shade]').forEach((b) => b.classList.toggle('active', b.dataset.shade === 'faceted'));
