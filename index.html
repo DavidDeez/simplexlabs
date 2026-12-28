@@ -260,19 +260,40 @@
   }
   .brand svg { width: 48px; height: 48px; display: block; flex-shrink: 0; }
 
-  .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
+  .nav-links {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    background: rgba(9, 9, 11, 0.9);
+    border: 1px solid var(--border-subtle);
+    padding: 4px;
+  }
+  .nav-links li { position: relative; z-index: 1; }
   .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--ink-secondary);
-    padding: 6px 0;
-    border-bottom: 2px solid transparent;
-    transition: color 160ms var(--ease-mech), border-color 160ms var(--ease-mech);
+    color: #ffffff;
+    padding: 5px 10px;
     white-space: nowrap;
   }
-  .nav-links a:hover, .nav-links a.active { color: var(--ink-primary); }
-  .nav-links a.active { border-bottom-color: var(--accent-signal); }
-  .nav-links a span { color: var(--ink-muted); margin-right: 4px; }
+  .nav-links a span { color: var(--ink-muted); }
+  .nav-bar-pill {
+    position: absolute;
+    z-index: 2;
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    background: #ffffff;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    will-change: transform, width;
+  }
 
   .nav-right { display: flex; align-items: center; gap: 12px; position: relative; }
 
@@ -399,26 +420,26 @@
   }
 
   .hero-actions-row {
-    margin-top: 32px;
+    margin-top: 28px;
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
   }
 
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
   .hero-ctas .btn { height: 42px; padding: 0 20px; }
 
-  /* Signature Isolated Difference Hover Directory */
+  /* Signature Isolated Difference Hover Directory (matches mobile under CLI Quickstart) */
   .hero-directory {
-    width: 224px;
+    width: 100%;
+    max-width: 560px;
     isolation: isolate;
     background: rgba(9, 9, 11, 0.88);
     border: 1px solid var(--border-subtle);
     padding: 6px;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: #ffffff;
   }
 
@@ -427,8 +448,8 @@
   .hero-dir-row {
     position: relative;
     z-index: 1;
-    height: 26px;
-    padding: 0 8px;
+    height: 34px;
+    padding: 0 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -446,7 +467,7 @@
     position: absolute;
     z-index: 2;
     top: 0; left: 0;
-    width: 100%; height: 22px;
+    width: 100%; height: 30px;
     background: #ffffff;
     mix-blend-mode: difference;
     pointer-events: none;
@@ -1386,6 +1407,7 @@
 
       <nav aria-label="Primary navigation">
         <ul class="nav-links" id="nav-links">
+          <div class="nav-bar-pill" id="nav-bar-pill" aria-hidden="true"></div>
           <li><a href="#sandbox" data-section="sandbox"><span>01 /</span>Sandbox</a></li>
           <li><a href="#capabilities" data-section="capabilities"><span>02 /</span>Architecture</a></li>
           <li><a href="#benchmarks" data-section="benchmarks"><span>03 /</span>Benchmarks</a></li>
@@ -2695,21 +2717,48 @@ mobileDrawer.querySelectorAll('a, button').forEach((el) => el.addEventListener('
   mobileMenuBtn.setAttribute('aria-expanded', 'false');
 }));
 
+const navLinksEl = document.getElementById('nav-links');
+const navBarPill = document.getElementById('nav-bar-pill');
 const navAnchors = Array.from(document.querySelectorAll('#nav-links a'));
-['sandbox', 'capabilities', 'benchmarks', 'pricing'].forEach((id) => {
+let activeNavIdx = 0, navPillAnim = null;
+
+function positionNavPill(idx, instant = false) {
+  const link = navAnchors[idx];
+  if (!link || !navBarPill) return;
+  const li = link.parentElement;
+  const x = li.offsetLeft, w = li.offsetWidth;
+  navPillAnim?.cancel?.(); navPillAnim?.stop?.();
+  if (instant || isReducedMotion) {
+    mAnimate(navBarPill, { x, width: `${w}px` }, { duration: 0 });
+    navBarPill.style.width = `${w}px`;
+    navBarPill.style.transform = `translate3d(${x}px, 0, 0)`;
+    return;
+  }
+  navPillAnim = mAnimate(navBarPill, { x, width: `${w}px` }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
+}
+
+['sandbox', 'capabilities', 'benchmarks', 'pricing'].forEach((id, idx) => {
   const s = document.getElementById(id);
   if (s) new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) navAnchors.forEach((a) => a.classList.toggle('active', a.dataset.section === id));
+    if (entries[0].isIntersecting) {
+      activeNavIdx = idx;
+      navAnchors.forEach((a) => a.classList.toggle('active', a.dataset.section === id));
+      positionNavPill(idx, false);
+    }
   }, { rootMargin: '-35% 0px -55% 0px' }).observe(s);
 });
 
-navAnchors.forEach((link) => {
+navAnchors.forEach((link, idx) => {
   mHover(link, () => {
-    if (isReducedMotion) return;
-    navAnchors.forEach((o) => mAnimate(o, { opacity: o === link ? 1 : 0.45 }, { duration: 0.22, ease: 'easeOut' }));
-    return () => navAnchors.forEach((o) => mAnimate(o, { opacity: 1 }, { duration: 0.22, ease: 'easeOut' }));
+    positionNavPill(idx, false);
+    return () => positionNavPill(activeNavIdx, false);
   });
+  link.addEventListener('focus', () => positionNavPill(idx, false));
 });
+if (typeof ResizeObserver !== 'undefined' && navLinksEl) {
+  new ResizeObserver(() => positionNavPill(activeNavIdx, true)).observe(navLinksEl);
+}
+positionNavPill(0, true);
 
 const heroDirGrid = document.getElementById('hero-dir-grid');
 const heroDirBar = document.getElementById('hero-dir-bar');
