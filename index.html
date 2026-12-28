@@ -1268,14 +1268,28 @@
     /* Remove Live Regional Failover panel on mobile */
     #edge-panel { display: none; }
 
-    .cad-viewport { min-height: 310px; }
-    .cad-hud-tl, .cad-hud-tr, .cad-hud-bl { font-size: 9px; }
-    .cad-hud-tl, .cad-hud-tr { max-width: 48%; }
-    .cad-controls { grid-template-columns: 1fr; }
-    .cad-ctrl-cell { border-right: none; padding: 12px 14px; }
-    .cad-ctrl-cell.full { grid-column: span 1; gap: 8px; }
-    .seg-group { flex-wrap: wrap; max-width: 100%; }
-    .seg-btn { padding: 7px 10px; font-size: 10px; }
+    /* Mobile: Simplex floats in the background hovering seamlessly (no CAD controls/HUD clutter) */
+    .hero-right {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: transparent;
+      border-top: none;
+    }
+    .cad-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100svh;
+      min-height: 100svh;
+      background: transparent;
+      opacity: 0.62;
+    }
+    .cad-hud-tl, .cad-hud-tr, .cad-hud-bl, .cad-controls {
+      display: none;
+    }
+    .hero-left { position: relative; z-index: 5; }
 
     .section-header { padding: 28px 16px 20px; }
     .bento-card, .bench-panel, .estimator-bar, .tier-card, .footer-col { padding: 22px 16px; }
@@ -1534,7 +1548,7 @@
                 <button type="button" class="seg-btn" data-sub="2" aria-pressed="false">L2 (×16)</button>
               </div>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="seg-btn active" id="cad-spec" style="border:1px solid var(--border-subtle);" aria-pressed="true">SPEC</button>
+                <button type="button" class="seg-btn" id="cad-spec" style="border:1px solid var(--border-subtle);" aria-pressed="false">SPEC</button>
                 <button type="button" class="seg-btn" id="cad-dual" style="border:1px solid var(--border-subtle);" aria-pressed="false">DUAL</button>
                 <button type="button" class="seg-btn" id="cad-pause" style="border:1px solid var(--border-subtle);" aria-pressed="false">PAUSE</button>
                 <button type="button" class="seg-btn" id="cad-reset" style="border:1px solid var(--border-subtle);">RESET</button>
@@ -2775,7 +2789,7 @@ const PENTA_FACES = [];
 for (let i=0;i<5;i++) for (let j=i+1;j<5;j++) for (let k=j+1;k<5;k++) PENTA_FACES.push([i,j,k]);
 const TRI_VERTS = [[0,-1,0],[Math.sqrt(3)/2,0.5,0],[-Math.sqrt(3)/2,0.5,0]];
 
-let dim = 3, shadeMode = 'faceted', subLevel = 0, showDual = false, showSpectrum = true;
+let dim = 3, shadeMode = 'faceted', subLevel = 0, showDual = false, showSpectrum = false;
 let angSpeed = 0.55, explodeAmt = 0.10, scrollExplode = 0, scrollSpin = 0, zoom = 1.0;
 let paused = isReducedMotion, theta = 0, rotX = 0.42, rotY = 0.58, velX = 0, velY = 0;
 let prevEffRotY = 0.58, edgeMotionEnergy = 0.4;
@@ -2822,7 +2836,8 @@ function pointInTri(px, py, a, b, c) {
 
 function drawSimplex(now) {
   cadRaf = 0;
-  if (!cadVisible || document.hidden) return;
+  const isMobileBg = window.innerWidth <= 820;
+  if ((!cadVisible && !isMobileBg) || document.hidden) return;
   const dt = Math.min(0.05, (now - lastFrameT) * 0.001);
   lastFrameT = now;
 
@@ -2831,6 +2846,64 @@ function drawSimplex(now) {
 
   const w = cadViewport.clientWidth, h = cadViewport.clientHeight;
   sCtx.clearRect(0, 0, w, h);
+
+  // Mobile hovering X-RAY mode: seamless continuous 3D Tetrahedron <-> 4D Pentachoron morph, zero spectrum
+  if (isMobileBg) {
+    const t = now * 0.001;
+    const hoverY = Math.sin(t * 0.95) * 14;
+    const morph4D = 0.5 - 0.5 * Math.cos(t * 0.48); // smooth 0 (3D) <-> 1 (4D)
+    const cx = w * 0.5, cy = h * 0.48 + hoverY;
+    const rad = Math.min(w, h) * 0.36;
+    const cXW = Math.cos(theta * 0.95), sXW = Math.sin(theta * 0.95);
+
+    // Blend 3D Tetra vertices smoothly into 4D Pentachoron vertices
+    const vertsM = PENTA_VERTS.map((p4, i) => {
+      const base3 = i < 4 ? TETRA_VERTS[i] : [0, 0, 0];
+      const vx = base3[0] + (p4[0] - base3[0]) * morph4D;
+      const vy = base3[1] + (p4[1] - base3[1]) * morph4D;
+      const vz = base3[2] + (p4[2] - base3[2]) * morph4D;
+      const vw = p4[3] * morph4D;
+      // Rotate in 4D XW plane weighted by morph4D
+      const nx = vx * (1 - morph4D + morph4D * cXW) - vw * sXW * morph4D;
+      const nw = vx * sXW * morph4D + vw * cXW;
+      const persp4 = 2.6 / (2.6 - nw * morph4D);
+      const r3 = rotate3D([nx * persp4, vy * persp4, vz * persp4], rotX + scrollSpin * 0.35, rotY + scrollSpin);
+      const persp3 = 3.6 / (3.6 - r3[2]);
+      return { sx: cx + r3[0] * rad * persp3, sy: cy + r3[1] * rad * persp3, z: r3[2], idx: i };
+    });
+
+    // Sort all 10 faces back-to-front; faces using vertex 4 fade in smoothly with morph4D
+    const mFaces = PENTA_FACES.map((f) => {
+      const usesV4 = f[0] === 4 || f[1] === 4 || f[2] === 4;
+      const pts = f.map((vi) => vertsM[vi]);
+      const avgZ = (pts[0].z + pts[1].z + pts[2].z) / 3;
+      const alpha = usesV4 ? morph4D : 1;
+      return { pts, avgZ, alpha };
+    }).sort((a, b) => a.avgZ - b.avgZ);
+
+    for (const f of mFaces) {
+      if (f.alpha < 0.02) continue;
+      const [a, b, c] = f.pts;
+      sCtx.beginPath(); sCtx.moveTo(a.sx, a.sy); sCtx.lineTo(b.sx, b.sy); sCtx.lineTo(c.sx, c.sy); sCtx.closePath();
+      sCtx.fillStyle = `rgba(244, 244, 245, ${(0.045 * f.alpha).toFixed(3)})`;
+      sCtx.fill();
+      sCtx.strokeStyle = `rgba(244, 244, 245, ${(0.52 * f.alpha).toFixed(3)})`;
+      sCtx.lineWidth = 1;
+      sCtx.stroke();
+    }
+
+    // Crisp vertex dots (5th vertex emerges smoothly with morph4D)
+    for (const v of vertsM) {
+      const va = v.idx === 4 ? morph4D : 1;
+      if (va < 0.05) continue;
+      sCtx.fillStyle = v.idx === 4 ? `rgba(255, 77, 0, ${va.toFixed(2)})` : `rgba(244, 244, 245, ${va.toFixed(2)})`;
+      sCtx.beginPath(); sCtx.arc(v.sx, v.sy, v.idx === 4 ? 3 : 2.2, 0, Math.PI * 2); sCtx.fill();
+    }
+
+    cadRaf = requestAnimationFrame(drawSimplex);
+    return;
+  }
+
   const cx = w * 0.5, cy = h * 0.53, baseRadius = Math.min(w, h) * 0.34 * zoom;
   const effRotY = rotY + scrollSpin, effExplode = Math.min(1.15, explodeAmt + scrollExplode);
   const deltaRot = Math.abs(effRotY - prevEffRotY) + Math.abs(velX) + Math.abs(velY);
