@@ -2846,7 +2846,7 @@ function pointInTri(px, py, a, b, c) {
   const ptrTiltX = pointerY > 0 ? ((pointerY / Math.max(1, h)) - 0.5) * 0.45 : 0;
   const ptrTiltY = pointerX > 0 ? ((pointerX / Math.max(1, w)) - 0.5) * 0.55 : 0;
   const splitAmt = Math.min(1.05, explodeAmt + Math.sin(t * 0.65) * 0.14 + scrollExplode * 0.75);
-  const cx = isMobileBg ? w * 0.5 : w * 0.64;
+  const cx = w * 0.5;
   const cy = h * 0.5 + hoverY;
   const rad = Math.min(w, h) * (isMobileBg ? 0.34 : 0.36) * zoom;
   const mRotX = rotX + scrollSpin * 0.35 + ptrTiltX;
