@@ -1045,17 +1045,35 @@
     color: var(--ink-secondary);
   }
 
+  .mobile-merged-metric {
+    display: none;
+  }
+
   @media (max-width: 1024px) {
     .scale-metrics { grid-column: 1 / -1; }
   }
   @media (max-width: 820px) {
-    .scale-section { padding: 44px 0 32px; }
-    .bricks-stage { min-height: 360px; padding: 0 16px; }
-    .scale-metrics { grid-template-columns: 1fr; }
-    .scale-metric-col { min-height: auto; padding: 14px 0 14px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-    .scale-metric-col:last-child { border-bottom: none; }
-    .scale-metric-bottom { padding-top: 10px; }
-    .bricks-canvas-wrap { position: relative; height: 210px; grid-column: 1 / -1; margin-bottom: 16px; }
+    .scale-section { padding: 36px 0 28px; }
+    .bricks-stage { min-height: auto; padding: 0 14px; }
+    .scale-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .mobile-merged-metric {
+      display: flex;
+    }
+    .scale-metric-col {
+      min-height: auto;
+      padding: 12px 10px 12px 12px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .scale-metric-col:nth-child(odd) { border-left: none; }
+    .scale-metric-col:last-child { grid-column: span 2; border-bottom: none; }
+    .scale-metric-bottom { padding-top: 6px; }
+    .scale-metric-val { font-size: 1.55rem; }
+    .scale-metric-label { font-size: 10px; }
+    .bricks-canvas-wrap { position: relative; height: 180px; grid-column: 1 / -1; margin-bottom: 12px; }
   }
 
   /* ==================== [07] FOOTER ==================== */
@@ -1242,9 +1260,13 @@
     .hero-dir-row { height: 34px; font-size: 13px; }
     .hero-dir-bar { height: 30px; }
 
-    .telemetry-bar, .estimator-readout { grid-template-columns: 1fr; }
-    .telemetry-cell, .est-cell { padding: 16px; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
-    .telemetry-cell:last-child, .est-cell:last-child { border-bottom: none; }
+    .telemetry-bar { display: none; }
+    .estimator-readout { grid-template-columns: 1fr; }
+    .est-cell { padding: 14px; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+    .est-cell:last-child { border-bottom: none; }
+
+    /* Remove Live Regional Failover panel on mobile */
+    #edge-panel { display: none; }
 
     .cad-viewport { min-height: 310px; }
     .cad-hud-tl, .cad-hud-tr, .cad-hud-bl { font-size: 9px; }
@@ -1262,13 +1284,22 @@
     .bench-toolbar .seg-btn, #complexity-group .seg-btn { flex: 1 1 auto; text-align: center; }
     .bench-footnote, .footer-bottom { padding: 14px 16px; font-size: 10px; }
 
-    .sandbox-tabs { flex-direction: column; }
-    .sandbox-tab { flex: none; width: 100%; padding: 12px 16px; border-right: none; border-bottom: 1px solid var(--border-subtle); }
-    .pane-bar, .preset-row, .pane-footer { padding: 10px 14px; }
-    .editor-wrap, .json-editor, .code-preview { min-height: 240px; font-size: 11px; }
-    .fsm-ticker { padding: 8px 14px; font-size: 10px; overflow-x: auto; }
-    .response-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .response-telemetry .rt-cell:nth-child(5) { grid-column: span 2; border-top: 1px solid var(--border-subtle); }
+    /* Compact / reduced Constrained-Decoding API Sandbox on mobile */
+    .sandbox-tabs { flex-direction: row; overflow-x: auto; flex-wrap: nowrap; }
+    .sandbox-tab { flex: 0 0 auto; width: auto; padding: 10px 12px; border-right: 1px solid var(--border-subtle); border-bottom: 2px solid transparent; }
+    .sandbox-tab .tab-desc { display: none; }
+    .sandbox-tab .tab-route { font-size: 10px; }
+    #sandbox .preset-row, #sandbox .sub-tabs, #sandbox #replay-type-btn, #sandbox #reset-preset-btn { display: none; }
+    .pane-bar, .pane-footer { padding: 8px 12px; }
+    .editor-wrap, .json-editor, .code-preview { min-height: 150px; max-height: 168px; font-size: 10.5px; line-height: 1.45; }
+    .line-nums { width: 32px; padding: 10px 6px; font-size: 10px; }
+    .json-editor, .code-preview { padding: 10px 12px; }
+    .fsm-ticker { padding: 6px 12px; font-size: 9.5px; overflow-x: auto; }
+    .response-telemetry { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .response-telemetry .rt-cell { padding: 8px; }
+    .response-telemetry .rt-cell:nth-child(3),
+    .response-telemetry .rt-cell:nth-child(4) { display: none; }
+    .response-telemetry .rt-cell:nth-child(5) { grid-column: auto; border-top: none; }
 
     .modal-body { padding: 16px; }
     .cli-row { flex-wrap: wrap; }
@@ -1996,7 +2027,7 @@
               <span class="scale-metric-idx">001</span>
               <div class="scale-metric-bottom">
                 <div class="scale-metric-val">99.99%</div>
-                <div class="scale-metric-label">UPTIME SLA</div>
+                <div class="scale-metric-label">CONTRACTUAL UPTIME SLA</div>
               </div>
             </div>
             <div class="scale-metric-col">
@@ -2011,6 +2042,21 @@
               <div class="scale-metric-bottom">
                 <div class="scale-metric-val">16B+</div>
                 <div class="scale-metric-label">DAILY INFERENCE CALLS</div>
+              </div>
+            </div>
+            <!-- Collapsed Hero Telemetry (shown only on mobile <= 820px) -->
+            <div class="scale-metric-col mobile-merged-metric">
+              <span class="scale-metric-idx">004</span>
+              <div class="scale-metric-bottom">
+                <div class="scale-metric-val">14.2 ms</div>
+                <div class="scale-metric-label">P99 TTFT • H100 FP8</div>
+              </div>
+            </div>
+            <div class="scale-metric-col mobile-merged-metric">
+              <span class="scale-metric-idx">005</span>
+              <div class="scale-metric-bottom">
+                <div class="scale-metric-val">0 BYTES</div>
+                <div class="scale-metric-label">PAYLOAD RETENTION • VERIFIED</div>
               </div>
             </div>
           </div>
