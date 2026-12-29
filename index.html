@@ -2097,10 +2097,16 @@
                   </div>
                   <input id="vol-slider" class="range-input" type="range" min="0" max="100" step="1" value="54" />
                 </div>
-                <div class="seg-group" role="group" aria-label="Workload complexity" id="complexity-group">
-                  <button type="button" class="seg-btn" data-tok="500" aria-pressed="false">Light (500)</button>
-                  <button type="button" class="seg-btn active" data-tok="2000" aria-pressed="true">Std (2k)</button>
-                  <button type="button" class="seg-btn" data-tok="8000" aria-pressed="false">Heavy (8k)</button>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+                  <div class="seg-group" role="group" aria-label="Workload complexity" id="complexity-group">
+                    <button type="button" class="seg-btn" data-tok="500" aria-pressed="false">Light (500)</button>
+                    <button type="button" class="seg-btn active" data-tok="2000" aria-pressed="true">Std (2k)</button>
+                    <button type="button" class="seg-btn" data-tok="8000" aria-pressed="false">Heavy (8k)</button>
+                  </div>
+                  <div class="seg-group" role="group" aria-label="Currency" id="currency-group">
+                    <button type="button" class="seg-btn active" data-curr="USD" aria-pressed="true">USD ($)</button>
+                    <button type="button" class="seg-btn" data-curr="NGN" aria-pressed="false">NGN (₦)</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2108,32 +2114,32 @@
               <div class="estimator-readout tabular" style="grid-template-columns:1fr;" aria-live="polite">
                 <div class="est-cell" style="border-right:none;border-bottom:1px solid var(--border-subtle);">
                   <div class="est-k">TOTAL MONTHLY TOKENS</div>
-                  <div class="est-v" id="est-tokens">10.0B</div>
+                  <div class="est-v" id="est-tokens">200.0M</div>
                   <div class="est-sub" style="color:var(--ink-muted)">70% INPUT / 30% OUTPUT</div>
                 </div>
                 <div class="est-cell" style="border-right:none;border-bottom:1px solid var(--border-subtle);">
                   <div class="est-k">PAY-AS-YOU-GO ESTIMATE</div>
-                  <div class="est-v" id="est-payg">$2,880/mo</div>
-                  <div class="est-sub" style="color:var(--ink-muted)">$0.18 IN / $0.54 OUT PER 1M</div>
+                  <div class="est-v" id="est-payg">$58/mo</div>
+                  <div class="est-sub" id="est-payg-rate" style="color:var(--ink-muted)">$0.18 IN / $0.54 OUT PER 1M</div>
                 </div>
                 <div class="est-cell" style="border-right:none;">
-                  <div class="est-k">PRODUCTION CLUSTER</div>
-                  <div class="est-v accent" id="est-cluster">$2,400/mo</div>
-                  <div class="est-sub" id="est-savings">SAVE $480/mo</div>
+                  <div class="est-k">PRO PLAN</div>
+                  <div class="est-v accent" id="est-cluster">$75/mo</div>
+                  <div class="est-sub" id="est-savings">PAYG MOST ECONOMICAL</div>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- Card 1: Unified Pay-As-You-Go API & Production Cluster Card -->
+          <!-- Card 1: Unified Pay-As-You-Go API & Pro Plan Card -->
           <article class="stack-card theme-alabaster" style="--card-idx:1;">
             <div class="sc-left">
-              <div class="sc-eyebrow">PLANS // ON-DEMAND &amp; DEDICATED</div>
-              <h3 class="sc-title">Pay-As-You-Go &amp; Production Cluster.</h3>
-              <p class="sc-desc">Start instantly with zero-retention H100 API pools, or lock in dedicated GPU slices with sub-15ms P99 latency as volume scales.</p>
+              <div class="sc-eyebrow">PLANS // PAY-AS-YOU-GO &amp; PRO</div>
+              <h3 class="sc-title">Pay-As-You-Go &amp; Pro Plan.</h3>
+              <p class="sc-desc">Start paying only for what you use with zero commitment, or upgrade to Pro at $75/mo for custom document schemas, priority routing, and direct support.</p>
               <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
                 <button type="button" class="sc-cta-pill" data-open-modal="key">Generate API Key &rarr;</button>
-                <button type="button" class="sc-cta-pill" style="background:transparent;color:#09090B;border:1px solid #09090B;" data-open-modal="key">Provision Cluster &rarr;</button>
+                <button type="button" class="sc-cta-pill" style="background:transparent;color:#09090B;border:1px solid #09090B;" data-open-modal="key">Start Pro Plan &rarr;</button>
               </div>
             </div>
             <div class="sc-right" style="padding:16px;">
@@ -2142,12 +2148,12 @@
                   <div>
                     <span class="tier-badge" style="margin-bottom:8px;">ON-DEMAND API</span>
                     <div class="mono" style="font-size:14px;font-weight:600;color:#F4F4F5;">Pay-As-You-Go API</div>
-                    <div class="tier-price tabular" style="font-size:1.35rem;margin-top:6px;">$0.18 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span></div>
-                    <div class="tier-rate-note tabular">$0.54 / 1M out • 5,000 RPM</div>
+                    <div class="tier-price tabular" id="card-payg-price" style="font-size:1.35rem;margin-top:6px;">$0.18 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span></div>
+                    <div class="tier-rate-note tabular" id="card-payg-note">$0.54 / 1M out • Zero monthly fee</div>
                     <ul class="tier-features" style="margin-top:12px;padding-top:12px;gap:6px;">
-                      <li>Shared H100 SXM5 pools</li>
-                      <li>99.9% SLA &amp; zero retention</li>
-                      <li>FSM JSON Schema bitmask</li>
+                      <li>All 3 live endpoints included</li>
+                      <li>Strict JSON &amp; zero retention</li>
+                      <li>Pay only for actual usage</li>
                     </ul>
                   </div>
                 </div>
@@ -2155,13 +2161,13 @@
                 <div class="tier-card recommended" data-tier="cluster" style="padding:18px;border:1px solid var(--border-subtle);border-radius:8px;gap:14px;background:#111114;">
                   <div>
                     <span class="tier-badge" style="margin-bottom:8px;">RECOMMENDED FOR VOLUME</span>
-                    <div class="mono" style="font-size:14px;font-weight:600;color:#F4F4F5;">Production Cluster</div>
-                    <div class="tier-price tabular" style="font-size:1.35rem;margin-top:6px;">$2,400 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span></div>
-                    <div class="tier-rate-note tabular">Dedicated slices • Flat spend</div>
+                    <div class="mono" style="font-size:14px;font-weight:600;color:#F4F4F5;">Pro Plan</div>
+                    <div class="tier-price tabular" id="card-pro-price" style="font-size:1.35rem;margin-top:6px;">$75 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span></div>
+                    <div class="tier-rate-note tabular">Up to 250M tokens/mo • Flat spend</div>
                     <ul class="tier-features" style="margin-top:12px;padding-top:12px;gap:6px;">
-                      <li>&lt;15ms P99 TTFT • 99.99% SLA</li>
-                      <li>&lt;12ms LoRA hot-swapping</li>
-                      <li>PrivateLink + 24/7 PagerDuty</li>
+                      <li>Custom bank, invoice &amp; BoL schemas</li>
+                      <li>Priority edge routing &amp; zero retention</li>
+                      <li>Direct WhatsApp / Slack support</li>
                     </ul>
                   </div>
                 </div>
@@ -3913,29 +3919,54 @@ const estTokens = document.getElementById('est-tokens');
 const estPayg = document.getElementById('est-payg');
 const estCluster = document.getElementById('est-cluster');
 const estSavings = document.getElementById('est-savings');
+const estPaygRate = document.getElementById('est-payg-rate');
+const cardPaygPrice = document.getElementById('card-payg-price');
+const cardPaygNote = document.getElementById('card-payg-note');
+const cardProPrice = document.getElementById('card-pro-price');
 let tokPerReq = 2000;
+let activeCurr = 'USD';
+const NGN_RATE = 1500;
 
 function fmtCompact(n) { return n >= 1e9 ? `${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : `${Math.round(n/1e3)}K`; }
+function fmtMoney(usd) {
+  if (activeCurr === 'NGN') return `₦${Math.round(usd * NGN_RATE).toLocaleString()}`;
+  return `$${Math.round(usd).toLocaleString()}`;
+}
 
 function updateEstimator() {
-  const reqs = Math.round(100000 * Math.pow(500, Number(volSlider.value) / 100));
+  // Logarithmic slider from 10K to 5M requests/mo (realistic SME -> growth scale)
+  const reqs = Math.round(10000 * Math.pow(500, Number(volSlider.value) / 100));
   const totalTok = reqs * tokPerReq;
-  const paygCost = (totalTok * 0.7 / 1e6) * 0.18 + (totalTok * 0.3 / 1e6) * 0.54;
-  const clusterCost = 2400 + (Math.max(1, Math.ceil(totalTok / 12e9)) - 1) * 1800;
+  const paygUsd = (totalTok * 0.7 / 1e6) * 0.18 + (totalTok * 0.3 / 1e6) * 0.54;
+  // Pro Plan: $75/mo base covers up to 300M tokens/mo; +$65 per extra 300M block
+  const blocks = Math.max(1, Math.ceil(totalTok / 300e6));
+  const proUsd = 75 + (blocks - 1) * 65;
 
   volLabel.textContent = `${fmtCompact(reqs)} req / mo`;
   estTokens.textContent = fmtCompact(totalTok);
-  estPayg.textContent = `$${Math.round(paygCost).toLocaleString()}/mo`;
-  estCluster.textContent = `$${clusterCost.toLocaleString()}/mo`;
+  estPayg.textContent = `${fmtMoney(paygUsd)}/mo`;
+  estCluster.textContent = `${fmtMoney(proUsd)}/mo`;
 
-  const recTier = paygCost >= clusterCost ? 'cluster' : 'payg';
-  estSavings.textContent = recTier === 'cluster' ? `SAVE $${Math.round(paygCost - clusterCost).toLocaleString()}/mo` : 'PAYG MOST ECONOMICAL';
+  if (activeCurr === 'NGN') {
+    estPaygRate.textContent = '₦270 IN / ₦810 OUT PER 1M';
+    if (cardPaygPrice) cardPaygPrice.innerHTML = '₦270 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span>';
+    if (cardPaygNote) cardPaygNote.textContent = '₦810 / 1M out • Zero monthly fee';
+    if (cardProPrice) cardProPrice.innerHTML = '₦112,500 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span>';
+  } else {
+    estPaygRate.textContent = '$0.18 IN / $0.54 OUT PER 1M';
+    if (cardPaygPrice) cardPaygPrice.innerHTML = '$0.18 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span>';
+    if (cardPaygNote) cardPaygNote.textContent = '$0.54 / 1M out • Zero monthly fee';
+    if (cardProPrice) cardProPrice.innerHTML = '$75 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span>';
+  }
+
+  const recTier = paygUsd >= proUsd ? 'cluster' : 'payg';
+  estSavings.textContent = recTier === 'cluster' ? `SAVE ${fmtMoney(paygUsd - proUsd)}/mo` : 'PAYG MOST ECONOMICAL';
 
   document.querySelectorAll('.tier-card').forEach((card) => {
     const isRec = card.dataset.tier === recTier;
     card.classList.toggle('recommended', isRec);
     card.querySelector('.tier-badge').textContent = isRec ? 'RECOMMENDED FOR VOLUME'
-      : card.dataset.tier === 'payg' ? 'ON-DEMAND API' : 'DEDICATED CLUSTER';
+      : card.dataset.tier === 'payg' ? 'ON-DEMAND API' : 'PRO PLAN';
   });
 }
 
@@ -3943,6 +3974,11 @@ volSlider.addEventListener('input', updateEstimator);
 document.querySelectorAll('#complexity-group .seg-btn').forEach((btn) => btn.addEventListener('click', () => {
   tokPerReq = Number(btn.dataset.tok);
   document.querySelectorAll('#complexity-group .seg-btn').forEach((b) => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+  updateEstimator();
+}));
+document.querySelectorAll('#currency-group .seg-btn').forEach((btn) => btn.addEventListener('click', () => {
+  activeCurr = btn.dataset.curr;
+  document.querySelectorAll('#currency-group .seg-btn').forEach((b) => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   updateEstimator();
 }));
 updateEstimator();
