@@ -2103,10 +2103,20 @@
                     <button type="button" class="seg-btn active" data-tok="2000" aria-pressed="true">Std (2k)</button>
                     <button type="button" class="seg-btn" data-tok="8000" aria-pressed="false">Heavy (8k)</button>
                   </div>
-                  <div class="seg-group" role="group" aria-label="Currency" id="currency-group">
-                    <button type="button" class="seg-btn active" data-curr="USD" aria-pressed="true">USD ($)</button>
-                    <button type="button" class="seg-btn" data-curr="NGN" aria-pressed="false">NGN (₦)</button>
-                  </div>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;color:var(--ink-muted);">
+                    <span>CURRENCY</span>
+                    <select id="currency-select" aria-label="Convert pricing currency" style="height:28px;padding:0 8px;background:var(--bg-inset);border:1px solid var(--border-subtle);color:var(--ink-primary);font-family:var(--font-mono);font-size:11px;cursor:pointer;">
+                      <option value="USD" selected>USD ($)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="GBP">GBP (£)</option>
+                      <option value="NGN">NGN (₦)</option>
+                      <option value="CAD">CAD (C$)</option>
+                      <option value="ZAR">ZAR (R)</option>
+                      <option value="KES">KES (KSh)</option>
+                      <option value="GHS">GHS (₵)</option>
+                      <option value="AED">AED (د.إ)</option>
+                    </select>
+                  </label>
                 </div>
               </div>
             </div>
@@ -3923,14 +3933,39 @@ const estPaygRate = document.getElementById('est-payg-rate');
 const cardPaygPrice = document.getElementById('card-payg-price');
 const cardPaygNote = document.getElementById('card-payg-note');
 const cardProPrice = document.getElementById('card-pro-price');
+const currencySelect = document.getElementById('currency-select');
 let tokPerReq = 2000;
 let activeCurr = 'USD';
-const NGN_RATE = 1500;
+
+const CURR_META = {
+  USD: { sym: '$', rate: 1 },
+  EUR: { sym: '€', rate: 0.92 },
+  GBP: { sym: '£', rate: 0.79 },
+  NGN: { sym: '₦', rate: 1500 },
+  CAD: { sym: 'C$', rate: 1.38 },
+  ZAR: { sym: 'R', rate: 18.2 },
+  KES: { sym: 'KSh ', rate: 129 },
+  GHS: { sym: '₵', rate: 15.5 },
+  AED: { sym: 'AED ', rate: 3.67 }
+};
+
+// Refresh live FX rates silently in the background (fallback rates already work offline)
+fetch('https://open.er-api.com/v6/latest/USD')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((d) => {
+    if (!d?.rates) return;
+    Object.keys(CURR_META).forEach((code) => {
+      if (d.rates[code]) CURR_META[code].rate = d.rates[code];
+    });
+    updateEstimator();
+  })
+  .catch(() => {});
 
 function fmtCompact(n) { return n >= 1e9 ? `${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : `${Math.round(n/1e3)}K`; }
-function fmtMoney(usd) {
-  if (activeCurr === 'NGN') return `₦${Math.round(usd * NGN_RATE).toLocaleString()}`;
-  return `$${Math.round(usd).toLocaleString()}`;
+function fmtMoney(usd, decimals = 0) {
+  const c = CURR_META[activeCurr] || CURR_META.USD;
+  const val = usd * c.rate;
+  return `${c.sym}${val.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
 }
 
 function updateEstimator() {
@@ -3947,17 +3982,15 @@ function updateEstimator() {
   estPayg.textContent = `${fmtMoney(paygUsd)}/mo`;
   estCluster.textContent = `${fmtMoney(proUsd)}/mo`;
 
-  if (activeCurr === 'NGN') {
-    estPaygRate.textContent = '₦270 IN / ₦810 OUT PER 1M';
-    if (cardPaygPrice) cardPaygPrice.innerHTML = '₦270 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span>';
-    if (cardPaygNote) cardPaygNote.textContent = '₦810 / 1M out • Zero monthly fee';
-    if (cardProPrice) cardProPrice.innerHTML = '₦112,500 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span>';
-  } else {
-    estPaygRate.textContent = '$0.18 IN / $0.54 OUT PER 1M';
-    if (cardPaygPrice) cardPaygPrice.innerHTML = '$0.18 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span>';
-    if (cardPaygNote) cardPaygNote.textContent = '$0.54 / 1M out • Zero monthly fee';
-    if (cardProPrice) cardProPrice.innerHTML = '$75 <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span>';
-  }
+  const rateDec = (CURR_META[activeCurr]?.rate || 1) >= 20 ? 0 : 2;
+  const inStr = fmtMoney(0.18, rateDec);
+  const outStr = fmtMoney(0.54, rateDec);
+  const proBaseStr = fmtMoney(75, 0);
+
+  estPaygRate.textContent = `${inStr} IN / ${outStr} OUT PER 1M`;
+  if (cardPaygPrice) cardPaygPrice.innerHTML = `${inStr} <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ 1M in</span>`;
+  if (cardPaygNote) cardPaygNote.textContent = `${outStr} / 1M out • Zero monthly fee`;
+  if (cardProPrice) cardProPrice.innerHTML = `${proBaseStr} <span style="font-size:11px;color:var(--ink-muted);font-weight:400;">/ mo</span>`;
 
   const recTier = paygUsd >= proUsd ? 'cluster' : 'payg';
   estSavings.textContent = recTier === 'cluster' ? `SAVE ${fmtMoney(paygUsd - proUsd)}/mo` : 'PAYG MOST ECONOMICAL';
@@ -3976,11 +4009,10 @@ document.querySelectorAll('#complexity-group .seg-btn').forEach((btn) => btn.add
   document.querySelectorAll('#complexity-group .seg-btn').forEach((b) => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   updateEstimator();
 }));
-document.querySelectorAll('#currency-group .seg-btn').forEach((btn) => btn.addEventListener('click', () => {
-  activeCurr = btn.dataset.curr;
-  document.querySelectorAll('#currency-group .seg-btn').forEach((b) => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+currencySelect?.addEventListener('change', () => {
+  activeCurr = currencySelect.value;
   updateEstimator();
-}));
+});
 updateEstimator();
 
 // Streamlined CLI Key Provisioning Modal
