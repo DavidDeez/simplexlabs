@@ -1113,6 +1113,61 @@
     font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
   }
 
+  /* Subtle 3D Hardware Social / Founder Direct Buttons (WhatsApp + X) */
+  .founder-direct {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .founder-direct-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .social-3d-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .icon-3d-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 36px;
+    padding: 0 12px 0 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    box-shadow: -3px 3px 0 0 #27272A;
+    transition: transform 180ms var(--ease-mech), box-shadow 180ms var(--ease-mech), border-color 180ms var(--ease-mech);
+  }
+  .icon-3d-btn:hover {
+    transform: translate(2px, -2px);
+    box-shadow: -5px 5px 0 0 var(--accent-signal);
+    border-color: var(--ink-primary);
+  }
+  .icon-3d-btn.wa:hover {
+    box-shadow: -5px 5px 0 0 #10B981;
+    border-color: #10B981;
+  }
+  .icon-3d-cube {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
   /* ==================== CLI KEY PROVISIONING MODAL ==================== */
   .modal-overlay {
     position: fixed; inset: 0; z-index: 100; background: rgba(5, 5, 7, 0.86);
@@ -2276,7 +2331,33 @@
           </div>
           <p style="font-size:13px;color:var(--ink-secondary);max-width:34ch;">Deterministic, low-latency AI infrastructure for high-stakes business workflows.</p>
           <p class="mono tabular" style="font-size:11px;color:var(--status-ok);margin-top:14px;">● EARLY ACCESS • DESIGN PARTNERS OPEN</p>
-          <p class="mono" style="font-size:10px;color:var(--ink-muted);margin-top:6px;">CONTACT: hello@simplexlabs.io</p>
+          <div class="founder-direct">
+            <span class="founder-direct-label">Direct Founder Onboarding</span>
+            <div class="social-3d-row">
+              <a class="icon-3d-btn wa" href="https://wa.me/2349017258630?text=Hi%20David%2C%20I%27d%20like%20to%20discuss%20a%20Simplex%20Labs%20pilot" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+                <span class="icon-3d-cube" aria-hidden="true">
+                  <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+                    <!-- 3D extruded isometric WhatsApp badge -->
+                    <path d="M5 7L9 3H23V19L19 23H5V7Z" fill="#064E3B" />
+                    <rect x="6" y="4" width="18" height="18" rx="3" fill="#10B981" stroke="#09090B" stroke-width="1" />
+                    <path d="M15 8.5a4.5 4.5 0 0 0-3.9 6.7L10.3 18l2.9-.8A4.5 4.5 0 1 0 15 8.5Z" stroke="#09090B" stroke-width="1.4" stroke-linejoin="round" fill="none" />
+                    <path d="M13.3 11.8c.2-.3.4-.3.6 0l.4.8c.1.2 0 .4-.1.5l-.2.2c.2.4.7.9 1.1 1.1l.2-.2c.1-.1.3-.2.5-.1l.8.4c.3.1.3.4 0 .6-.4.4-1 .5-1.6.2-1-.4-2.1-1.5-2.5-2.5-.3-.6-.2-1.2.2-1.6Z" fill="#09090B" />
+                  </svg>
+                </span>
+                <span>WhatsApp</span>
+              </a>
+              <a class="icon-3d-btn" href="https://x.com/_davidolu" target="_blank" rel="noopener noreferrer" aria-label="Follow @_davidolu on X">
+                <span class="icon-3d-cube" aria-hidden="true">
+                  <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+                    <path d="M5 7L9 3H23V19L19 23H5V7Z" fill="#27272A" />
+                    <rect x="6" y="4" width="18" height="18" rx="3" fill="#F4F4F5" stroke="#09090B" stroke-width="1" />
+                    <path d="M10.5 8.5h2.2l2.6 3.6 3-3.6h1.3l-3.7 4.4 4 5.6h-2.2l-2.9-4-3.3 4h-1.3l4-4.8-3.7-5.2Z" fill="#09090B" />
+                  </svg>
+                </span>
+                <span>@_davidolu</span>
+              </a>
+            </div>
+          </div>
         </div>
         <div class="footer-col">
           <div class="footer-heading">Infrastructure</div>
@@ -2305,7 +2386,7 @@
             <span class="badge-mono">TLS 1.3 ENCRYPTED</span>
           </div>
           <ul class="footer-links">
-            <li><a href="mailto:hello@simplexlabs.io">Book a Pilot Call</a></li>
+            <li><a href="https://wa.me/2349017258630?text=Hi%20David%2C%20I%27d%20like%20to%20book%20a%20Simplex%20Labs%20pilot" target="_blank" rel="noopener noreferrer">Book a Pilot Call (WhatsApp)</a></li>
             <li><a href="#sandbox">Try Live Sandbox</a></li>
           </ul>
         </div>
@@ -2349,8 +2430,20 @@
 
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="run-deploy-sim-btn">Deploy Sandbox Endpoint &rarr;</button>
-        <div style="display:flex;gap:8px;">
-          <a href="mailto:hello@simplexlabs.io?subject=Simplex%20Labs%20Pilot%20Request" class="btn btn-secondary">Book Pilot Call</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <a class="icon-3d-btn wa" href="https://wa.me/2349017258630?text=Hi%20David%2C%20I%27d%20like%20to%20book%20a%20Simplex%20Labs%20pilot" target="_blank" rel="noopener noreferrer" style="height:36px;">
+            <span class="icon-3d-cube" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="20" height="20" fill="none">
+                <path d="M5 7L9 3H23V19L19 23H5V7Z" fill="#064E3B" />
+                <rect x="6" y="4" width="18" height="18" rx="3" fill="#10B981" stroke="#09090B" stroke-width="1" />
+                <path d="M15 8.5a4.5 4.5 0 0 0-3.9 6.7L10.3 18l2.9-.8A4.5 4.5 0 1 0 15 8.5Z" stroke="#09090B" stroke-width="1.4" stroke-linejoin="round" fill="none" />
+              </svg>
+            </span>
+            <span>WhatsApp Pilot</span>
+          </a>
+          <a class="icon-3d-btn" href="https://x.com/_davidolu" target="_blank" rel="noopener noreferrer" style="height:36px;">
+            <span>@_davidolu</span>
+          </a>
           <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
         </div>
       </div>
