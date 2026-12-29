@@ -2698,11 +2698,12 @@ mScroll((p) => {
   scrollProgressBar.style.transform = `scaleX(${p.toFixed(4)})`;
 });
 
-// Continuous animated writing loop for the Hero headline (matching intro splash)
+// Continuous 10-second animated writing loop for the Hero headline (2.5s write + 6.8s hold + 0.7s erase)
 (function loopHeroHeadline() {
   const target = document.getElementById('hero-typed');
   if (!target) return;
   const full = 'Deterministic AI\ninfrastructure for\nhigh-stakes systems.';
+  const charDelay = Math.round(2500 / full.length); // ~45ms/char -> 2.5s total write
   let idx = 0, deleting = false;
 
   function step() {
@@ -2711,18 +2712,18 @@ mScroll((p) => {
       target.textContent = full.slice(0, idx);
       if (idx >= full.length) {
         deleting = true;
-        setTimeout(step, 2400); // hold full headline cleanly
+        setTimeout(step, 6800); // hold full headline for 6.8s
       } else {
-        setTimeout(step, full[idx - 1] === '\n' ? 140 : 62);
+        setTimeout(step, charDelay);
       }
     } else {
       idx = Math.max(0, idx - 2);
       target.textContent = full.slice(0, idx);
       if (idx <= 0) {
         deleting = false;
-        setTimeout(step, 380);
+        setTimeout(step, 200); // total cycle = 2.5s + 6.8s + 0.5s + 0.2s = 10.0s
       } else {
-        setTimeout(step, 22);
+        setTimeout(step, 18);
       }
     }
   }
