@@ -3471,7 +3471,7 @@ function validateJSON() {
 function buildCodeSnippet(fmt) {
   const route = SANDBOX_PRESETS[activeEndpoint].route;
   const raw = jsonEditor.value.trim();
-  if (fmt === 'curl') return `curl -X POST https://api.simplexlabs.io${route} \\\n  -H "Authorization: Bearer $SIMPLEX_API_KEY" \\\n  -H "X-Simplex-Zero-Retention: strict" \\\n  -d '${raw.replace(/\n/g, '\n  ')}'`;
+  if (fmt === 'curl') return `curl -X POST ${liveApiBase}${route} \\\n  -H "Content-Type: application/json" \\\n  -H "X-Simplex-Zero-Retention: strict" \\\n  -d '${raw.replace(/\n/g, '\n  ')}'`;
   if (fmt === 'ts') return `import { Simplex } from "@simplexlabs/sdk";\n\nconst client = new Simplex({ apiKey: process.env.SIMPLEX_API_KEY });\nconst res = await client.post("${route}", ${raw});\nconsole.log(res.data, res.telemetry.ttft_ms);`;
   return `from simplexlabs import Simplex\n\nres = Simplex().post(\n    "${route}",\n    json=${raw.replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False')}\n)\nprint(res.data)`;
 }
@@ -3574,7 +3574,7 @@ const FSM_SAMPLES = [
 ];
 
 let liveApiMode = false;
-let liveApiBase = localStorage.getItem('simplex_api_url') || 'http://127.0.0.1:8787';
+let liveApiBase = localStorage.getItem('simplex_api_url') || 'https://simplex-labs-api.davidolukayode2.workers.dev';
 const liveApiToggle = document.getElementById('live-api-toggle');
 
 liveApiToggle?.addEventListener('click', () => {
