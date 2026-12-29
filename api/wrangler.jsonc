@@ -11,7 +11,7 @@
   },
   "vars": {
     "INFERENCE_PROVIDER": "groq",
-    "GROQ_MODEL": "llama-3.3-70b-versatile",
+    "GROQ_MODEL": "openai/gpt-oss-20b",
     "FIREWORKS_MODEL": "accounts/fireworks/models/llama-v3p3-70b-instruct"
   }
 }

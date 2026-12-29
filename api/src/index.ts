@@ -80,7 +80,7 @@ async function callUpstreamJson(
     : 'https://api.groq.com/openai/v1/chat/completions';
   const model = useFireworks
     ? (env.FIREWORKS_MODEL || 'accounts/fireworks/models/llama-v3p3-70b-instruct')
-    : (env.GROQ_MODEL || 'llama-3.3-70b-versatile');
+    : (env.GROQ_MODEL || 'openai/gpt-oss-20b');
 
   const res = await fetch(url, {
     method: 'POST',
