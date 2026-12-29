@@ -1771,7 +1771,8 @@
                 <button type="button" class="sub-tab" data-fmt="ts">TypeScript</button>
                 <button type="button" class="sub-tab" data-fmt="py">Python</button>
               </div>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="preset-btn" id="live-api-toggle" title="Toggle live Cloudflare Worker API calls">MODE: SIM</button>
                 <button type="button" class="preset-btn" id="replay-type-btn">Replay Typing</button>
                 <button type="button" class="preset-btn" id="copy-req-btn">Copy</button>
               </div>
@@ -3403,6 +3404,7 @@ const SANDBOX_PRESETS = {
     route: '/v1/extract/structured',
     presets: [
       { label: 'Commercial Invoice', payload: { schema_id: 'invoice_v2_iso', strict_mode: true, seed: 42, document_text: 'INVOICE #INV-2026-8841 | Vendor: Helvetia Precision AG | Currency: USD | Total: 52056.00 | Due: 2026-06-15' } },
+      { label: 'NG Bank Statement', payload: { schema_id: 'ng_bank_statement_v1', strict_mode: true, seed: 42, document_text: 'GTBank Statement | Account Name: Apex Agro Logistics Ltd | Account: 0123456789 | Currency: NGN | Opening Balance: 4,250,000.00 | Total Credits: 18,900,000.00 | Total Debits: 11,420,000.00 | Closing Balance: 11,730,000.00' } },
       { label: 'Bill of Lading', payload: { schema_id: 'bol_maritime_v1', strict_mode: true, seed: 42, document_text: 'B/L NO: MAEU-904112 | Shipper: Lagos Agro Exports | Port: Apapa -> Rotterdam | Value: EUR 94500.00' } }
     ]
   },
@@ -3571,9 +3573,65 @@ const FSM_SAMPLES = [
   ['```json', '{ "request_id":']
 ];
 
-function runInference(autoContinue = false) {
+let liveApiMode = false;
+let liveApiBase = localStorage.getItem('simplex_api_url') || 'http://127.0.0.1:8787';
+const liveApiToggle = document.getElementById('live-api-toggle');
+
+liveApiToggle?.addEventListener('click', () => {
+  if (!liveApiMode) {
+    const entered = window.prompt('Simplex Labs Worker API URL (local dev or *.workers.dev):', liveApiBase);
+    if (!entered) return;
+    liveApiBase = entered.replace(/\/+$/, '');
+    localStorage.setItem('simplex_api_url', liveApiBase);
+    liveApiMode = true;
+    liveApiToggle.textContent = 'MODE: LIVE API';
+    liveApiToggle.classList.add('active');
+    runInference(false);
+  } else {
+    liveApiMode = false;
+    liveApiToggle.textContent = 'MODE: SIM';
+    liveApiToggle.classList.remove('active');
+  }
+});
+
+async function runInference(autoContinue = false) {
   if (!validateJSON()) return;
   clearInterval(streamTimer);
+
+  // Real Cloudflare Worker API execution when LIVE API mode is toggled on
+  if (liveApiMode) {
+    const route = SANDBOX_PRESETS[activeEndpoint].route;
+    respStatus.textContent = 'CALLING EDGE...';
+    respStatus.style.color = 'var(--accent-signal)';
+    fsmTickerBody.innerHTML = `POST ${liveApiBase}${route} // <span class="fsm-accept">ZERO-RETENTION</span>`;
+    try {
+      const t0 = performance.now();
+      const res = await fetch(`${liveApiBase}${route}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Simplex-Zero-Retention': 'strict' },
+        body: JSON.stringify(lastValidPayload)
+      });
+      const json = await res.json();
+      const rtt = Math.round(performance.now() - t0);
+      const fullText = JSON.stringify(json, null, 2);
+      respOut.innerHTML = highlightJSON(fullText);
+      respStatus.textContent = `${res.status} ${res.ok ? 'OK (LIVE)' : 'ERR'}`;
+      respStatus.style.color = res.ok ? 'var(--status-ok)' : 'var(--status-err)';
+      const tel = json.telemetry || {};
+      document.getElementById('m-ttft').textContent = `${tel.total_latency_ms ?? rtt} ms`;
+      document.getElementById('m-total').textContent = `${rtt} ms RTT`;
+      document.getElementById('m-tokens').textContent = `${tel.prompt_tokens ?? '—'} / ${tel.completion_tokens ?? '—'}`;
+      document.getElementById('m-cost').textContent = tel.est_cost_usd != null ? `$${Number(tel.est_cost_usd).toFixed(6)}` : '$0.000000';
+      fsmTickerBody.innerHTML = `LIVE EDGE (${json.edge_colo || 'LOCAL'} • ${json.engine || 'worker'}) // <span class="fsm-accept">VERIFIED</span>`;
+      playSfx('chime');
+      return;
+    } catch (err) {
+      respStatus.textContent = 'FALLBACK (SIM)';
+      respStatus.style.color = 'var(--accent-signal)';
+      fsmTickerBody.innerHTML = `<span class="fsm-reject">Worker unreachable at ${liveApiBase}</span> &rarr; using local sim`;
+    }
+  }
+
   const result = simulateInference(activeEndpoint, lastValidPayload);
   const fullText = JSON.stringify(result, null, 2);
   const inTok = Math.max(24, Math.round(jsonEditor.value.length / 3.6));

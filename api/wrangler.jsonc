@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "simplex-labs-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "INFERENCE_PROVIDER": "groq",
+    "GROQ_MODEL": "llama-3.3-70b-versatile",
+    "FIREWORKS_MODEL": "accounts/fireworks/models/llama-v3p3-70b-instruct"
+  }
+}
