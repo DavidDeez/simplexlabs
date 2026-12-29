@@ -408,6 +408,8 @@
     line-height: 1.05;
     color: #ffffff;
     max-width: 17ch;
+    min-height: 3.25em;
+    white-space: pre-line;
     mix-blend-mode: difference;
   }
 
@@ -1706,11 +1708,7 @@
               <div class="cursor-coords tabular" id="cursor-coords">X:0720 Y:0450</div>
             </div>
 
-            <h1 class="hero-headline">
-              <span class="reveal-mask"><span class="reveal-line hero-reveal">Deterministic AI</span></span>
-              <span class="reveal-mask"><span class="reveal-line hero-reveal">infrastructure for</span></span>
-              <span class="reveal-mask"><span class="reveal-line hero-reveal">high-stakes systems.</span></span>
-            </h1>
+            <h1 class="hero-headline" id="hero-headline" aria-label="Deterministic AI infrastructure for high-stakes systems."><span id="hero-typed"></span><span class="typing-cursor" style="height:0.86em;width:0.14em;vertical-align:-0.08em;"></span></h1>
 
             <p class="hero-sub">
               Automate invoices, fraud checks, and compliance workflows with enterprise AI that never breaks formats, never stores your data, and responds in 14ms—without managing GPUs.
@@ -2700,12 +2698,39 @@ mScroll((p) => {
   scrollProgressBar.style.transform = `scaleX(${p.toFixed(4)})`;
 });
 
+// Continuous animated writing loop for the Hero headline (matching intro splash)
+(function loopHeroHeadline() {
+  const target = document.getElementById('hero-typed');
+  if (!target) return;
+  const full = 'Deterministic AI\ninfrastructure for\nhigh-stakes systems.';
+  let idx = 0, deleting = false;
+
+  function step() {
+    if (!deleting) {
+      idx++;
+      target.textContent = full.slice(0, idx);
+      if (idx >= full.length) {
+        deleting = true;
+        setTimeout(step, 2400); // hold full headline cleanly
+      } else {
+        setTimeout(step, full[idx - 1] === '\n' ? 140 : 62);
+      }
+    } else {
+      idx = Math.max(0, idx - 2);
+      target.textContent = full.slice(0, idx);
+      if (idx <= 0) {
+        deleting = false;
+        setTimeout(step, 380);
+      } else {
+        setTimeout(step, 22);
+      }
+    }
+  }
+  // Begin right as the 2.5s intro splash finishes revealing the page
+  setTimeout(step, 2550);
+})();
+
 if (!isReducedMotion) {
-  mAnimate(
-    document.querySelectorAll('.hero-reveal'),
-    { y: ['105%', '0%'], opacity: [0, 1] },
-    { duration: 0.85, delay: mStagger(0.08, { startDelay: 0.08 }), ease: [0.16, 1, 0.3, 1] }
-  );
 
   document.querySelectorAll('.scroll-reveal').forEach((el) => {
     mInView(el, () => {
