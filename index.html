@@ -487,11 +487,11 @@
   .telemetry-label { margin-top: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: #ffffff; mix-blend-mode: difference; }
   .telemetry-meta { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-secondary); mix-blend-mode: difference; }
 
-  /* Full-Viewport Fixed Background 3D Simplex (Desktop + Mobile, subtle & strictly behind content) */
+  /* Full-Viewport Fixed Background 3D Simplex (z-index: 1 -> above liquid z:0, strictly behind .app-shell z:10) */
   .hero-right {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 1;
     pointer-events: none;
     background: transparent;
     border: none;
@@ -503,7 +503,7 @@
     height: 100%;
     min-height: 100%;
     background: transparent;
-    opacity: 0.24;
+    opacity: 0.44;
     overflow: hidden;
   }
   .simplex-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -1289,11 +1289,11 @@
     /* Remove Live Regional Failover panel on mobile */
     #edge-panel { display: none; }
 
-    /* Mobile: Simplex floats subtly in the background without obstructing content */
+    /* Mobile: Simplex floats subtly at z-index: 1 (above liquid, strictly behind UI) */
     .hero-right {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 1;
       pointer-events: none;
       background: transparent;
       border-top: none;
@@ -1305,7 +1305,7 @@
       height: 100%;
       min-height: 100%;
       background: transparent;
-      opacity: 0.26;
+      opacity: 0.42;
     }
     .cad-hud-tl, .cad-hud-tr, .cad-hud-bl, .cad-controls {
       display: none;
@@ -1387,6 +1387,28 @@
     <line class="guide-axis" x1="-1800" y1="2970" x2="3240" y2="-2070" />
   </svg>
   <div class="bg-scrim"></div>
+</div>
+
+<!-- FIXED 3D SIMPLEX BACKGROUND LAYER (z-index: 1, strictly behind .app-shell z-index: 10) -->
+<div class="hero-right" aria-hidden="true">
+  <div class="cad-viewport" id="cad-viewport">
+    <canvas class="simplex-canvas" id="simplex-canvas"></canvas>
+    <div class="cad-hud-tl tabular">SOLID: <strong id="hud-name">3-SIMPLEX</strong><br />TOPOLOGY: <strong id="hud-vef">V:4 E:6 F:4</strong></div>
+    <div class="cad-hud-tr tabular">MODE: <strong id="hud-mode">FACETED</strong><br />θ: <strong id="hud-angle">0.00 rad</strong></div>
+    <div class="cad-hud-bl tabular">INSPECTOR: <strong id="hud-vertex">BACKGROUND</strong></div>
+  </div>
+  <div class="cad-controls">
+    <div class="cad-ctrl-cell full">
+      <div class="seg-group"><button type="button" class="seg-btn" data-dim="2">2D</button><button type="button" class="seg-btn active" data-dim="3">3D</button><button type="button" class="seg-btn" data-dim="4">4D</button></div>
+      <div class="seg-group"><button type="button" class="seg-btn active" data-shade="faceted">FACETED</button><button type="button" class="seg-btn" data-shade="xray">X-RAY</button><button type="button" class="seg-btn" data-shade="wire">WIRE</button></div>
+    </div>
+    <div class="cad-ctrl-cell full">
+      <div class="seg-group"><button type="button" class="seg-btn active" data-sub="0">L0</button><button type="button" class="seg-btn" data-sub="1">L1</button><button type="button" class="seg-btn" data-sub="2">L2</button></div>
+      <div><button type="button" class="seg-btn" id="cad-spec">SPEC</button><button type="button" class="seg-btn" id="cad-dual">DUAL</button><button type="button" class="seg-btn" id="cad-pause">PAUSE</button><button type="button" class="seg-btn" id="cad-reset">RESET</button></div>
+    </div>
+    <div class="cad-ctrl-cell"><span id="cad-speed-val">0.55 rad/s</span><input id="cad-speed" type="range" min="0" max="2" step="0.05" value="0.55" /></div>
+    <div class="cad-ctrl-cell"><span id="cad-explode-val">0.38</span><input id="cad-explode" type="range" min="0" max="1" step="0.02" value="0.38" /></div>
+  </div>
 </div>
 
 <!-- FOREGROUND: SIMPLEX LABS -->
@@ -1541,63 +1563,6 @@
               <div class="telemetry-val tabular">0 BYTES</div>
               <div class="telemetry-label">PAYLOAD RETENTION</div>
               <div class="telemetry-meta">H100 CC VERIFIED</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right 5 cols: 3D Simplex CAD Viewport (Scroll-Choreographed) -->
-        <div class="hero-right">
-          <div class="cad-viewport" id="cad-viewport">
-            <canvas class="simplex-canvas" id="simplex-canvas" aria-label="Interactive 3D Simplex CAD viewport"></canvas>
-            <div class="cad-hud-tl tabular">
-              SOLID: <strong id="hud-name">3-SIMPLEX (3D TETRAHEDRON)</strong><br />
-              TOPOLOGY: <strong id="hud-vef">V:4 E:6 F:4 • χ=2</strong>
-            </div>
-            <div class="cad-hud-tr tabular">
-              MODE: <strong id="hud-mode">FACETED • 100%</strong><br />
-              θ: <strong id="hud-angle">0.00 rad</strong>
-            </div>
-            <div class="cad-hud-bl tabular">
-              INSPECTOR: <strong id="hud-vertex">DRAG TO ORBIT • SCROLL TO EXPLODE</strong>
-            </div>
-          </div>
-
-          <div class="cad-controls">
-            <div class="cad-ctrl-cell full">
-              <div class="seg-group" role="group" aria-label="Simplex dimension">
-                <button type="button" class="seg-btn" data-dim="2" aria-pressed="false">2D</button>
-                <button type="button" class="seg-btn active" data-dim="3" aria-pressed="true">3D TETRA</button>
-                <button type="button" class="seg-btn" data-dim="4" aria-pressed="false">4D 5-CELL</button>
-              </div>
-              <div class="seg-group" role="group" aria-label="3D shading mode">
-                <button type="button" class="seg-btn active" data-shade="faceted" aria-pressed="true">FACETED</button>
-                <button type="button" class="seg-btn" data-shade="xray" aria-pressed="false">X-RAY</button>
-                <button type="button" class="seg-btn" data-shade="wire" aria-pressed="false">WIRE</button>
-              </div>
-            </div>
-
-            <div class="cad-ctrl-cell full">
-              <div class="seg-group" role="group" aria-label="3D Subdivision level">
-                <button type="button" class="seg-btn active" data-sub="0" aria-pressed="true">L0</button>
-                <button type="button" class="seg-btn" data-sub="1" aria-pressed="false">L1 (×4)</button>
-                <button type="button" class="seg-btn" data-sub="2" aria-pressed="false">L2 (×16)</button>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="seg-btn" id="cad-spec" style="border:1px solid var(--border-subtle);" aria-pressed="false">SPEC</button>
-                <button type="button" class="seg-btn" id="cad-dual" style="border:1px solid var(--border-subtle);" aria-pressed="false">DUAL</button>
-                <button type="button" class="seg-btn" id="cad-pause" style="border:1px solid var(--border-subtle);" aria-pressed="false">PAUSE</button>
-                <button type="button" class="seg-btn" id="cad-reset" style="border:1px solid var(--border-subtle);">RESET</button>
-              </div>
-            </div>
-
-            <div class="cad-ctrl-cell">
-              <div class="ctrl-label tabular"><label for="cad-speed">ORBIT VELOCITY</label><span id="cad-speed-val">0.55 rad/s</span></div>
-              <input id="cad-speed" class="range-input" type="range" min="0" max="2" step="0.05" value="0.55" />
-            </div>
-
-            <div class="cad-ctrl-cell">
-              <div class="ctrl-label tabular"><label for="cad-explode">FACE EXPLODE</label><span id="cad-explode-val">0.38</span></div>
-              <input id="cad-explode" class="range-input" type="range" min="0" max="1.0" step="0.02" value="0.38" />
             </div>
           </div>
         </div>
