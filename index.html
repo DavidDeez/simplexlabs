@@ -3879,9 +3879,11 @@ function animateBrandLogos(now) {
   const anyVisible = brandLogos.some((l) => l.visible);
   if (anyVisible && !document.hidden) {
     const t = now * 0.001;
-    const split = 0.26 + Math.sin(t * 1.4) * 0.07 + logoSplitBoost;
+    // Continuous rhythmic open-and-close breathing cycle (closed -> wide open -> closed)
+    const breath = 0.5 - 0.5 * Math.cos(t * 1.75);
+    const split = 0.01 + Math.pow(breath, 1.35) * 0.48 + logoSplitBoost;
     const thickness = 0.125;
-    const coreHeat = Math.min(1, 0.62 + (split - 0.19) * 1.2);
+    const coreHeat = Math.min(1, 0.12 + Math.pow(breath, 1.1) * 0.88 + logoSplitBoost);
     const sz = 48, cx = sz * 0.5, cy = sz * 0.5, rad = sz * 0.34;
     const projL = (p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k }; };
 
