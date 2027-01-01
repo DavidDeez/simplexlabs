@@ -3673,7 +3673,7 @@ function pointInTri(px, py, a, b, c) {
   const dt = Math.min(0.05, (now - lastFrameT) * 0.001);
   lastFrameT = now;
 
-  if (!paused && !dragging) { theta += dt * angSpeed; rotY += dt * angSpeed * 0.65; rotX += dt * angSpeed * 0.22; }
+  if (!paused && !dragging) { theta += dt * angSpeed * 0.5; rotY += dt * angSpeed * 0.325; rotX += dt * angSpeed * 0.11; }
   else if (!dragging) { rotY += velY; rotX += velX; velX *= 0.92; velY *= 0.92; }
 
   const w = window.innerWidth, h = window.innerHeight;
@@ -3688,11 +3688,11 @@ function pointInTri(px, py, a, b, c) {
   // Full-viewport hovering 3D Faceted Grey Split-Open Simplex (Desktop + Mobile, dead-center)
   const isMobileBg = w <= 820;
   const t = now * 0.001;
-  const hoverY = Math.sin(t * 0.9) * 12;
+  const hoverY = Math.sin(t * 0.45) * 12;
   const ptrTiltX = (!isMobileBg && pointerY > 0) ? ((pointerY / Math.max(1, h)) - 0.5) * 0.45 : 0;
   const ptrTiltY = (!isMobileBg && pointerX > 0) ? ((pointerX / Math.max(1, w)) - 0.5) * 0.55 : 0;
-  const bgBreath = 0.5 - 0.5 * Math.cos(t * 1.15);
-  const splitAmt = Math.min(1.05, 0.01 + Math.pow(bgBreath, 1.35) * (0.34 + explodeAmt * 0.72) + scrollExplode * 0.45);
+  const bgBreath = 0.5 - 0.5 * Math.cos(t * 0.575);
+  const splitAmt = Math.min(1.55, 0.01 + Math.pow(bgBreath, 1.25) * (0.68 + explodeAmt * 1.05) + scrollExplode * 0.55);
   const cx = w * 0.5;
   const cy = h * 0.5 + hoverY;
   const rad = Math.min(w, h) * (isMobileBg ? 0.34 : 0.36) * zoom;
