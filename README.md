@@ -4,6 +4,7 @@
 
 > Automate invoices, Nigerian & international bank statements, fraud checks, and compliance workflows with AI that never breaks JSON formats, never stores your data, and runs on Cloudflare's global edge.
 
+[![Live Website](https://img.shields.io/badge/Website-Live%20on%20GitHub%20Pages-0A0A0C?style=flat-square&logo=githubpages&logoColor=white)](https://daviddeez.github.io/simplexlabs/)
 [![Live Edge API](https://img.shields.io/badge/API-Live%20on%20Cloudflare%20Workers-FF4D00?style=flat-square&logo=cloudflareworkers&logoColor=white)](https://simplex-labs-api.davidolukayode2.workers.dev/v1/health)
 [![Inference Engine](https://img.shields.io/badge/Inference-Groq%20LPU%20%2F%20Fireworks-111114?style=flat-square)](https://simplex-labs-api.davidolukayode2.workers.dev/v1/health)
 [![Data Retention](https://img.shields.io/badge/Data%20Retention-0%20Bytes%20(Strict)-10B981?style=flat-square)](#security--zero-retention)
