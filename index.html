@@ -1389,17 +1389,14 @@
     height: 100%;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.52;
-    -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.88) 46%, #000 100%);
-    mask-image: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.88) 46%, #000 100%);
+    opacity: 0.38;
   }
   .intro-canvas {
     position: relative;
     z-index: 2;
-    width: min(330px, 78vw);
-    height: min(330px, 78vw);
+    width: min(320px, 76vw);
+    height: min(320px, 76vw);
     display: block;
-    filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.75));
   }
   .intro-wordmark {
     position: relative;
@@ -2719,6 +2716,7 @@ try {
 }
 
 const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let introActive = true;
 
 /* ============================================================================
    0. 2.5-SECOND INTRO SPLASH (HYPER-REALISTIC MACHINED 3D SIMPLEX + WRITING TEXT)
@@ -2728,50 +2726,50 @@ const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').ma
   const iCanvas = document.getElementById('intro-canvas');
   const iText = document.getElementById('intro-text');
   const iBar = document.getElementById('intro-bar-fill');
-  if (!splash || !iCanvas || !iText) return;
+  if (!splash || !iCanvas || !iText) { introActive = false; return; }
 
   const ctx = iCanvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const size = iCanvas.clientWidth || 300;
   iCanvas.width = Math.round(size * dpr);
   iCanvas.height = Math.round(size * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Full-viewport Matrix digital rain canvas behind the 3D Simplex
+  // Lightweight 1x-DPR Matrix digital rain canvas (zero CSS mask / zero lag)
   const mCanvas = document.getElementById('intro-matrix');
   let mCtx = null, mW = 0, mH = 0, mDrops = [], mSpeeds = [], mLastStep = 0;
-  const M_FONT = 14;
-  const M_GLYPHS = '0101Δ∑λ{}[]/:0xAF89アイウエオカキクケコサシスセソタチツテト';
+  const M_FONT = 20;
+  const M_GLYPHS = '0101Δ∑λ{}[]/:0xAF89アイウエオカキクケコ';
   if (mCanvas) {
-    mCtx = mCanvas.getContext('2d');
+    mCtx = mCanvas.getContext('2d', { alpha: false });
     mW = window.innerWidth;
     mH = window.innerHeight;
-    mCanvas.width = Math.round(mW * dpr);
-    mCanvas.height = Math.round(mH * dpr);
-    mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cols = Math.ceil(mW / M_FONT);
-    mDrops = Array.from({ length: cols }, () => Math.random() * (mH / M_FONT));
-    mSpeeds = Array.from({ length: cols }, () => 0.45 + Math.random() * 0.85);
+    mCanvas.width = mW;
+    mCanvas.height = mH;
+    const cols = Math.min(48, Math.ceil(mW / M_FONT));
+    const colStep = mW / cols;
+    mDrops = Array.from({ length: cols }, (_, idx) => ({ x: idx * colStep, y: Math.random() * (mH / M_FONT) }));
+    mSpeeds = Array.from({ length: cols }, () => 0.55 + Math.random() * 0.75);
     mCtx.fillStyle = '#000000';
     mCtx.fillRect(0, 0, mW, mH);
+    mCtx.font = `500 13px "JetBrains Mono", ui-monospace, monospace`;
   }
   function stepMatrix(now) {
-    if (!mCtx || now - mLastStep < 42) return;
+    if (!mCtx || now - mLastStep < 55) return;
     mLastStep = now;
-    mCtx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+    mCtx.fillStyle = 'rgba(0, 0, 0, 0.16)';
     mCtx.fillRect(0, 0, mW, mH);
-    mCtx.font = `500 ${M_FONT}px "JetBrains Mono", ui-monospace, monospace`;
     for (let i = 0; i < mDrops.length; i++) {
+      const d = mDrops[i];
       const ch = M_GLYPHS[Math.floor(Math.random() * M_GLYPHS.length)];
-      const x = i * M_FONT;
-      const y = mDrops[i] * M_FONT;
-      const hot = (i % 7 === 0) || Math.random() > 0.86;
+      const y = d.y * M_FONT;
+      const hot = (i % 7 === 0) || Math.random() > 0.88;
       mCtx.fillStyle = hot
         ? (Math.random() > 0.35 ? '#FF4D00' : '#F4F4F5')
-        : (Math.random() > 0.45 ? 'rgba(161, 161, 170, 0.72)' : 'rgba(16, 185, 129, 0.55)');
-      mCtx.fillText(ch, x, y);
-      if (y > mH && Math.random() > 0.94) mDrops[i] = 0;
-      else mDrops[i] += mSpeeds[i];
+        : (Math.random() > 0.45 ? '#8E8E99' : '#10B981');
+      mCtx.fillText(ch, d.x, y);
+      if (y > mH && Math.random() > 0.92) d.y = 0;
+      else d.y += mSpeeds[i];
     }
   }
 
@@ -3090,6 +3088,7 @@ const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').ma
   // Reveal homepage cleanly at 2.5 seconds
   setTimeout(() => {
     clearTimeout(writeStart);
+    introActive = false;
     mAnimate(splash, { opacity: [1, 0], y: [0, -18] }, { duration: 0.45, ease: [0.16, 1, 0.3, 1] });
     setTimeout(() => {
       active = false;
@@ -3727,6 +3726,7 @@ function pointInTri(px, py, a, b, c) {
   function drawSimplex(now) {
   cadRaf = 0;
   if (document.hidden) return;
+  if (introActive) { lastFrameT = now; cadRaf = requestAnimationFrame(drawSimplex); return; }
   const dt = Math.min(0.05, (now - lastFrameT) * 0.001);
   lastFrameT = now;
 
@@ -3935,7 +3935,7 @@ function animateBrandLogos(now) {
   }
 
   const anyVisible = brandLogos.some((l) => l.visible);
-  if (anyVisible && !document.hidden) {
+  if (anyVisible && !document.hidden && !introActive) {
     const t = now * 0.001;
     // Continuous rhythmic open-and-close breathing cycle (closed -> wide open -> closed)
     const breath = 0.5 - 0.5 * Math.cos(t * 1.75);
