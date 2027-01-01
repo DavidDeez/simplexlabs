@@ -2850,7 +2850,7 @@ let introActive = true;
     const t = (now - startT) * 0.001;
     const pNorm = Math.min(1, t / 2.5);
     const easeOut = 1 - Math.pow(1 - Math.min(1, t / 0.55), 3);
-    const splitEase = t < 0.35 ? 0 : 1 - Math.pow(1 - Math.min(1, (t - 0.35) / 1.75), 3);
+    const splitEase = Math.pow(Math.sin(pNorm * Math.PI), 1.25);
 
     const rx = 0.38 + t * 0.48 + Math.sin(t * 1.4) * 0.08;
     const ry = 0.45 + t * 1.32;
