@@ -1523,6 +1523,10 @@
     .bench-toolbar .seg-group, #complexity-group { display: flex; width: 100%; }
     .bench-toolbar .seg-btn, #complexity-group .seg-btn { flex: 1 1 auto; text-align: center; }
     .bench-footnote, .footer-bottom { padding: 14px 16px; font-size: 10px; }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-col:first-child,
+    .footer-col:last-child { grid-column: 1 / -1; }
+    .footer-col:nth-child(2) { border-right: 1px solid var(--border-subtle); }
 
     /* Mobile: Just a clean single self-writing colored code block in #sandbox */
     .sandbox-tabs { flex-direction: row; overflow-x: auto; flex-wrap: nowrap; }
