@@ -1289,19 +1289,20 @@
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: #000000;
+    background: radial-gradient(circle at 50% 42%, #13131A 0%, #060609 48%, #000000 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 16px;
     padding: 24px;
     will-change: opacity, transform;
   }
   .intro-canvas {
-    width: min(260px, 64vw);
-    height: min(260px, 64vw);
+    width: min(330px, 78vw);
+    height: min(330px, 78vw);
     display: block;
+    filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.75));
   }
   .intro-wordmark {
     font-family: var(--font-mono);
@@ -2604,7 +2605,7 @@ try {
 const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ============================================================================
-   0. 2.5-SECOND INTRO SPLASH (ROTATING 3D SIMPLEX + ANIMATED WRITING TEXT)
+   0. 2.5-SECOND INTRO SPLASH (HYPER-REALISTIC MACHINED 3D SIMPLEX + WRITING TEXT)
    ============================================================================ */
 (function runIntroSplash() {
   const splash = document.getElementById('intro-splash');
@@ -2615,7 +2616,7 @@ const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').ma
 
   const ctx = iCanvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const size = iCanvas.clientWidth || 240;
+  const size = iCanvas.clientWidth || 300;
   iCanvas.width = Math.round(size * dpr);
   iCanvas.height = Math.round(size * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2623,8 +2624,28 @@ const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').ma
   const INV3 = 1 / Math.sqrt(3);
   const V = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map((v) => v.map((c) => c * INV3));
   const F = [[0,1,2],[0,3,1],[0,2,3],[1,3,2]];
-  const light = [0.46, -0.58, 0.67];
+  // 3-point studio light rig (key cool-white, fill slate-blue, rim top-edge)
+  const norm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+  const dot3 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross3 = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const L_KEY = norm3([0.52, -0.68, 0.72]);
+  const L_FILL = norm3([-0.75, 0.25, 0.45]);
+  const L_RIM = norm3([0.08, 0.72, -0.68]);
+  const VIEW = [0, 0, 1];
+  const H_KEY = norm3([L_KEY[0]+VIEW[0], L_KEY[1]+VIEW[1], L_KEY[2]+VIEW[2]]);
   const label = 'SIMPLEX LABS';
+
+  // Subtle floating studio embers/particles emitted from the splitting core
+  const embers = Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2 + (i * 0.618);
+    return {
+      ang: a,
+      elev: ((i % 7) - 3) * 0.26,
+      speed: 0.42 + (i % 5) * 0.14,
+      r: 0.9 + (i % 3) * 0.55,
+      phase: (i * 0.37) % 1
+    };
+  });
 
   let active = true, startT = performance.now();
   mAnimate(iBar, { transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 2.45, ease: 'linear' });
@@ -2639,54 +2660,274 @@ const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').ma
     }, 105);
   }, 320);
 
-  function rot(p, rx, ry) {
-    const cy = Math.cos(ry), sy = Math.sin(ry), x1 = p[0]*cy - p[2]*sy, z1 = p[0]*sy + p[2]*cy;
+  function rot(p, rx, ry, rz) {
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const x1 = p[0]*cy - p[2]*sy, z1 = p[0]*sy + p[2]*cy;
     const cx = Math.cos(rx), sx = Math.sin(rx);
-    return [x1, p[1]*cx - z1*sx, p[1]*sx + z1*cx];
+    const y2 = p[1]*cx - z1*sx, z2 = p[1]*sx + z1*cx;
+    if (!rz) return [x1, y2, z2];
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+    return [x1*cz - y2*sz, x1*sz + y2*cz, z2];
+  }
+
+  function proj(p, cx, cy, rad) {
+    const k = 3.8 / (3.8 - p[2]);
+    return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k, z: p[2], k };
+  }
+
+  function drawRing(cx, cy, rad, rNorm, rx, ry, rz, color, dash) {
+    const segs = 64;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const p = rot([Math.cos(a)*rNorm, Math.sin(a)*rNorm, 0], rx, ry, rz);
+      const q = proj(p, cx, cy, rad);
+      if (i === 0) ctx.moveTo(q.sx, q.sy); else ctx.lineTo(q.sx, q.sy);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.85;
+    if (dash) ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.restore();
   }
 
   function frame(now) {
     if (!active) return;
     const t = (now - startT) * 0.001;
-    const rx = 0.35 + t * 0.62, ry = 0.5 + t * 1.45;
-    const split = 0.14 + Math.min(0.42, t * 0.22);
-    const cx = size * 0.5, cy = size * 0.5, rad = size * 0.34;
+    const pNorm = Math.min(1, t / 2.5);
+    const easeOut = 1 - Math.pow(1 - Math.min(1, t / 0.55), 3);
+    const splitEase = t < 0.35 ? 0 : 1 - Math.pow(1 - Math.min(1, (t - 0.35) / 1.75), 3);
+
+    const rx = 0.38 + t * 0.48 + Math.sin(t * 1.4) * 0.08;
+    const ry = 0.45 + t * 1.32;
+    const rz = Math.sin(t * 0.9) * 0.12;
+    const split = 0.02 + splitEase * 0.46;
+    const thickness = 0.115; // real machined titanium slab thickness
+    const cx = size * 0.5, cy = size * 0.47;
+    const rad = size * (0.305 + easeOut * 0.055);
+    const coreHeat = 0.25 + splitEase * 0.75;
+
     ctx.clearRect(0, 0, size, size);
 
-    const faces = [];
-    // Inner orange-edged core
+    // 1. Studio ground reflection / ambient shadow pool
+    const shadowY = cy + rad * 1.18;
+    const shGrad = ctx.createRadialGradient(cx, shadowY, 2, cx, shadowY, rad * 0.92);
+    shGrad.addColorStop(0, `rgba(255, 77, 0, ${(0.18 * coreHeat).toFixed(3)})`);
+    shGrad.addColorStop(0.42, 'rgba(18, 18, 24, 0.42)');
+    shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.save();
+    ctx.translate(cx, shadowY);
+    ctx.scale(1, 0.22);
+    ctx.beginPath();
+    ctx.arc(0, 0, rad * 0.92, 0, Math.PI * 2);
+    ctx.fillStyle = shGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Precision 3D orbital gimbal hairlines behind the artifact
+    drawRing(cx, cy, rad, 1.34, 1.18 + t * 0.15, t * 0.28, 0.3, 'rgba(244, 244, 245, 0.09)');
+    drawRing(cx, cy, rad, 1.48, 1.35 - t * 0.12, -t * 0.22, -0.45, 'rgba(255, 77, 0, 0.14)', [3, 6]);
+
+    // 3. Volumetric molten core halo (intensifies as titanium plates split open)
+    const glowR = rad * (0.58 + coreHeat * 0.52);
+    const halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, glowR);
+    halo.addColorStop(0, `rgba(255, 220, 190, ${(0.36 * coreHeat).toFixed(3)})`);
+    halo.addColorStop(0.28, `rgba(255, 77, 0, ${(0.34 * coreHeat).toFixed(3)})`);
+    halo.addColorStop(0.65, `rgba(255, 50, 0, ${(0.08 * coreHeat).toFixed(3)})`);
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Collect all 3D polygons (core facets + thick beveled outer titanium plates)
+    const polys = [];
+
+    // 4a. Counter-rotating inner molten crystalline core
+    const coreScale = 0.34 + Math.sin(t * 5.2) * 0.022;
     F.forEach((fIdx) => {
-      const rp = fIdx.map((vi) => rot(V[vi].map((c) => -c * 0.36), rx, ry));
-      const pp = rp.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k }; });
-      faces.push({ pts: pp, z: (rp[0][2] + rp[1][2] + rp[2][2]) / 3, core: true, ndl: 0.5 });
+      const rp = fIdx.map((vi) => rot(V[vi].map((c) => -c * coreScale), -rx * 1.15, -ry * 1.45, rz));
+      const e1 = [rp[1][0]-rp[0][0], rp[1][1]-rp[0][1], rp[1][2]-rp[0][2]];
+      const e2 = [rp[2][0]-rp[0][0], rp[2][1]-rp[0][1], rp[2][2]-rp[0][2]];
+      const n = norm3(cross3(e1, e2));
+      const ndl = Math.abs(dot3(n, L_KEY));
+      const pp = rp.map((p) => proj(p, cx, cy, rad));
+      polys.push({
+        type: 'core',
+        pts: pp,
+        z: (rp[0][2] + rp[1][2] + rp[2][2]) / 3,
+        ndl
+      });
     });
-    // Outer faceted architectural-grey plates splitting open
+
+    // 4b. 4 thick CNC-machined titanium plates (outer face + inner face + 3 beveled sidewalls)
     F.forEach((fIdx) => {
       const raw = fIdx.map((vi) => V[vi]);
       const fc = [0,1,2].map((k) => (raw[0][k] + raw[1][k] + raw[2][k]) / 3);
-      const dl = Math.hypot(...fc) || 1;
-      const rp = raw.map((pt) => rot([0,1,2].map((k) => pt[k] + (fc[k]/dl)*split*0.55), rx, ry));
-      const pp = rp.map((p) => { const k = 3.6 / (3.6 - p[2]); return { sx: cx + p[0]*rad*k, sy: cy + p[1]*rad*k }; });
-      const e1 = [0,1,2].map((k) => rp[1][k] - rp[0][k]), e2 = [0,1,2].map((k) => rp[2][k] - rp[0][k]);
-      const nx = e1[1]*e2[2] - e1[2]*e2[1], ny = e1[2]*e2[0] - e1[0]*e2[2], nz = e1[0]*e2[1] - e1[1]*e2[0];
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      const ndl = Math.abs((nx/nl)*light[0] + (ny/nl)*light[1] + (nz/nl)*light[2]);
-      faces.push({ pts: pp, z: (rp[0][2] + rp[1][2] + rp[2][2]) / 3, core: false, ndl });
+      const outDir = norm3(fc);
+      const outer3 = raw.map((pt) => rot([0,1,2].map((k) => pt[k] + outDir[k]*split*0.62), rx, ry, rz));
+      const inner3 = raw.map((pt) => {
+        // Slightly inset inner bevel for realistic chamfered titanium plate
+        const inset = [0,1,2].map((k) => pt[k]*0.91 + fc[k]*0.09);
+        return rot([0,1,2].map((k) => inset[k] + outDir[k]*(split*0.62 - thickness)), rx, ry, rz);
+      });
+
+      const outP = outer3.map((p) => proj(p, cx, cy, rad));
+      const inP = inner3.map((p) => proj(p, cx, cy, rad));
+
+      // Outward face normal in rotated space
+      const nRot = norm3(rot(outDir, rx, ry, rz));
+      const diffKey = Math.max(0, dot3(nRot, L_KEY));
+      const diffFill = Math.max(0, dot3(nRot, L_FILL));
+      const rim = Math.pow(1 - Math.abs(dot3(nRot, VIEW)), 2.2);
+      const spec = Math.pow(Math.max(0, dot3(nRot, H_KEY)), 28);
+
+      // Outer brushed-titanium face
+      polys.push({
+        type: 'outer',
+        pts: outP,
+        z: (outer3[0][2] + outer3[1][2] + outer3[2][2]) / 3,
+        diffKey, diffFill, rim, spec,
+        facing: nRot[2]
+      });
+
+      // Inner chamber face (lit warmly by the molten orange core!)
+      polys.push({
+        type: 'inner',
+        pts: inP,
+        z: (inner3[0][2] + inner3[1][2] + inner3[2][2]) / 3,
+        diffKey: Math.max(0, dot3([-nRot[0],-nRot[1],-nRot[2]], L_KEY))
+      });
+
+      // 3 machined beveled sidewalls connecting outer triangle to inner triangle
+      for (let e = 0; e < 3; e++) {
+        const ne = (e + 1) % 3;
+        const q3 = [outer3[e], outer3[ne], inner3[ne], inner3[e]];
+        const se1 = [q3[1][0]-q3[0][0], q3[1][1]-q3[0][1], q3[1][2]-q3[0][2]];
+        const se2 = [q3[3][0]-q3[0][0], q3[3][1]-q3[0][1], q3[3][2]-q3[0][2]];
+        const sn = norm3(cross3(se1, se2));
+        const sLight = Math.abs(dot3(sn, L_KEY));
+        const sSpec = Math.pow(Math.abs(dot3(sn, H_KEY)), 16);
+        polys.push({
+          type: 'bevel',
+          pts: [outP[e], outP[ne], inP[ne], inP[e]],
+          z: (q3[0][2] + q3[1][2] + q3[2][2] + q3[3][2]) / 4,
+          sLight, sSpec
+        });
+      }
     });
 
-    faces.sort((a, b) => a.z - b.z);
-    for (const f of faces) {
-      const [a, b, c] = f.pts;
-      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.closePath();
-      if (f.core) {
-        ctx.fillStyle = '#141418'; ctx.fill();
-        ctx.strokeStyle = '#FF4D00'; ctx.lineWidth = 1.25; ctx.stroke();
+    // Painter's sort back-to-front
+    polys.sort((a, b) => a.z - b.z);
+
+    for (const poly of polys) {
+      const pts = poly.pts;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].sx, pts[0].sy);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+      ctx.closePath();
+
+      if (poly.type === 'core') {
+        const [a, b, c] = pts;
+        const g = ctx.createLinearGradient(a.sx, a.sy, c.sx, c.sy);
+        const hot = Math.round(180 + poly.ndl * 75);
+        g.addColorStop(0, `rgb(255, ${Math.min(255, Math.round(110 + poly.ndl*120))}, ${Math.round(50 + poly.ndl*90)})`);
+        g.addColorStop(1, `rgb(${hot}, 38, 6)`);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 226, 196, 0.92)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      } else if (poly.type === 'inner') {
+        // Dark anodized titanium bathed in warm orange bounce light from the core
+        const r = Math.round(28 + coreHeat * 92 + poly.diffKey * 24);
+        const g = Math.round(18 + coreHeat * 26 + poly.diffKey * 18);
+        const b = Math.round(20 + poly.diffKey * 16);
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 110, 48, ${(0.22 + coreHeat * 0.45).toFixed(2)})`;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      } else if (poly.type === 'bevel') {
+        // Machined chamfered titanium edge catching both key specular + warm core rim
+        const base = Math.round(54 + poly.sLight * 112 + poly.sSpec * 88);
+        const warmR = Math.min(255, Math.round(base + coreHeat * 42));
+        const warmG = Math.min(255, Math.round(base + coreHeat * 10));
+        ctx.fillStyle = `rgb(${warmR}, ${warmG}, ${Math.min(255, base + 4)})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 + poly.sSpec * 0.65).toFixed(2)})`;
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
       } else {
-        const g = Math.round(48 + f.ndl * 155);
-        ctx.fillStyle = `rgb(${g}, ${g}, ${g + 4})`; ctx.fill();
-        ctx.strokeStyle = `rgba(244, 244, 245, ${(0.38 + f.ndl * 0.55).toFixed(2)})`; ctx.lineWidth = 1.1; ctx.stroke();
+        // Outer brushed-titanium architectural plate with directional studio gradient + specular sheen
+        const [a, b, c] = pts;
+        const grad = ctx.createLinearGradient(a.sx, a.sy, (b.sx + c.sx) * 0.5, (b.sy + c.sy) * 0.5);
+        const hi = Math.min(250, Math.round(78 + poly.diffKey * 126 + poly.spec * 90 + poly.rim * 34));
+        const mid = Math.min(235, Math.round(46 + poly.diffKey * 98 + poly.diffFill * 28));
+        const lo = Math.max(22, Math.round(26 + poly.diffKey * 58 + poly.diffFill * 18));
+        grad.addColorStop(0, `rgb(${hi}, ${hi}, ${Math.min(255, hi + 5)})`);
+        grad.addColorStop(0.55, `rgb(${mid}, ${mid}, ${Math.min(255, mid + 4)})`);
+        grad.addColorStop(1, `rgb(${lo}, ${lo}, ${Math.min(255, lo + 6)})`);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Subtle recessed CNC micro-facet line inside each outer titanium plate
+        const mx = (a.sx + b.sx + c.sx) / 3, my = (a.sy + b.sy + c.sy) / 3;
+        ctx.beginPath();
+        ctx.moveTo(mx + (a.sx - mx) * 0.64, my + (a.sy - my) * 0.64);
+        ctx.lineTo(mx + (b.sx - mx) * 0.64, my + (b.sy - my) * 0.64);
+        ctx.lineTo(mx + (c.sx - mx) * 0.64, my + (c.sy - my) * 0.64);
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.08 + poly.spec * 0.35).toFixed(2)})`;
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+
+        // Crisp specular rim highlight on outer triangle edge
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.closePath();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.32 + poly.diffKey * 0.42 + poly.spec * 0.26).toFixed(2)})`;
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
       }
     }
+
+    // 5. Luminous drifting embers escaping the opening core seam
+    if (coreHeat > 0.3) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const em of embers) {
+        const life = (t * em.speed + em.phase) % 1;
+        const dist = 0.22 + life * (0.95 + splitEase * 0.45);
+        const p3 = rot([
+          Math.cos(em.ang + t * 0.5) * dist,
+          Math.sin(em.elev) * dist - life * 0.35,
+          Math.sin(em.ang + t * 0.5) * dist
+        ], 0.25, t * 0.4, 0);
+        const q = proj(p3, cx, cy, rad);
+        const alpha = Math.sin(life * Math.PI) * 0.72 * coreHeat;
+        ctx.fillStyle = life < 0.35
+          ? `rgba(255, 232, 200, ${alpha.toFixed(3)})`
+          : `rgba(255, 77, 0, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(q.sx, q.sy, em.r * q.k, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Subtle final energy flash pulse right before reveal
+    if (pNorm > 0.88) {
+      const pulse = Math.sin(((pNorm - 0.88) / 0.12) * Math.PI) * 0.22;
+      const pGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad * 1.35);
+      pGrad.addColorStop(0, `rgba(255, 130, 60, ${pulse.toFixed(3)})`);
+      pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
