@@ -1382,13 +1382,28 @@
     padding: 24px;
     will-change: opacity, transform;
   }
+  .intro-matrix {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.52;
+    -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.88) 46%, #000 100%);
+    mask-image: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.88) 46%, #000 100%);
+  }
   .intro-canvas {
+    position: relative;
+    z-index: 2;
     width: min(330px, 78vw);
     height: min(330px, 78vw);
     display: block;
     filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.75));
   }
   .intro-wordmark {
+    position: relative;
+    z-index: 2;
     font-family: var(--font-mono);
     font-size: clamp(1.2rem, 3.4vw, 2.05rem);
     font-weight: 500;
@@ -1399,6 +1414,8 @@
     padding-left: 0.28em;
   }
   .intro-bar-track {
+    position: relative;
+    z-index: 2;
     width: min(220px, 56vw);
     height: 1px;
     background: #27272A;
@@ -1674,6 +1691,7 @@
 
 <!-- 2.5s CINEMATIC INTRO SPLASH -->
 <div class="intro-splash" id="intro-splash" aria-label="Loading Simplex Labs">
+  <canvas class="intro-matrix" id="intro-matrix" aria-hidden="true"></canvas>
   <canvas class="intro-canvas" id="intro-canvas"></canvas>
   <div class="intro-wordmark" id="intro-wordmark"><span id="intro-text"></span><span class="typing-cursor" style="height:1em;width:9px;"></span></div>
   <div class="intro-bar-track"><div class="intro-bar-fill" id="intro-bar-fill"></div></div>
@@ -2719,6 +2737,44 @@ const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').ma
   iCanvas.height = Math.round(size * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+  // Full-viewport Matrix digital rain canvas behind the 3D Simplex
+  const mCanvas = document.getElementById('intro-matrix');
+  let mCtx = null, mW = 0, mH = 0, mDrops = [], mSpeeds = [], mLastStep = 0;
+  const M_FONT = 14;
+  const M_GLYPHS = '0101Δ∑λ{}[]/:0xAF89アイウエオカキクケコサシスセソタチツテト';
+  if (mCanvas) {
+    mCtx = mCanvas.getContext('2d');
+    mW = window.innerWidth;
+    mH = window.innerHeight;
+    mCanvas.width = Math.round(mW * dpr);
+    mCanvas.height = Math.round(mH * dpr);
+    mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cols = Math.ceil(mW / M_FONT);
+    mDrops = Array.from({ length: cols }, () => Math.random() * (mH / M_FONT));
+    mSpeeds = Array.from({ length: cols }, () => 0.45 + Math.random() * 0.85);
+    mCtx.fillStyle = '#000000';
+    mCtx.fillRect(0, 0, mW, mH);
+  }
+  function stepMatrix(now) {
+    if (!mCtx || now - mLastStep < 42) return;
+    mLastStep = now;
+    mCtx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+    mCtx.fillRect(0, 0, mW, mH);
+    mCtx.font = `500 ${M_FONT}px "JetBrains Mono", ui-monospace, monospace`;
+    for (let i = 0; i < mDrops.length; i++) {
+      const ch = M_GLYPHS[Math.floor(Math.random() * M_GLYPHS.length)];
+      const x = i * M_FONT;
+      const y = mDrops[i] * M_FONT;
+      const hot = (i % 7 === 0) || Math.random() > 0.86;
+      mCtx.fillStyle = hot
+        ? (Math.random() > 0.35 ? '#FF4D00' : '#F4F4F5')
+        : (Math.random() > 0.45 ? 'rgba(161, 161, 170, 0.72)' : 'rgba(16, 185, 129, 0.55)');
+      mCtx.fillText(ch, x, y);
+      if (y > mH && Math.random() > 0.94) mDrops[i] = 0;
+      else mDrops[i] += mSpeeds[i];
+    }
+  }
+
   const INV3 = 1 / Math.sqrt(3);
   const V = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map((v) => v.map((c) => c * INV3));
   const F = [[0,1,2],[0,3,1],[0,2,3],[1,3,2]];
@@ -2792,6 +2848,7 @@ const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').ma
 
   function frame(now) {
     if (!active) return;
+    stepMatrix(now);
     const t = (now - startT) * 0.001;
     const pNorm = Math.min(1, t / 2.5);
     const easeOut = 1 - Math.pow(1 - Math.min(1, t / 0.55), 3);
