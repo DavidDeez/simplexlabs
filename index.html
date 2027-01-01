@@ -1226,20 +1226,17 @@
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
   }
   .modal-region-btn {
-    padding: 8px 6px; background: #0C0C10; border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 7px 6px; background: #0C0C10; border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--ink-secondary); font-family: var(--font-mono); font-size: 10px;
-    text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    text-align: center; cursor: pointer;
     transition: border-color 150ms var(--ease-mech), background-color 150ms var(--ease-mech), color 150ms var(--ease-mech);
   }
-  .modal-region-btn strong { font-size: 10px; color: var(--ink-primary); font-weight: 600; }
-  .modal-region-btn span { font-size: 9px; color: var(--ink-muted); }
   .modal-region-btn:hover { border-color: rgba(255, 255, 255, 0.32); }
   .modal-region-btn.active {
     border-color: var(--accent-signal);
-    background: rgba(255, 77, 0, 0.1);
+    background: rgba(255, 77, 0, 0.12);
+    color: #FFFFFF;
   }
-  .modal-region-btn.active strong { color: #FFFFFF; }
-  .modal-region-btn.active span { color: var(--accent-signal); }
   .cli-box {
     min-width: 0; max-width: 100%;
     background: #060608; border: 1px solid rgba(255, 255, 255, 0.12); padding: 12px 14px;
@@ -2515,36 +2512,24 @@
 
 <!-- STREAMLINED CLI KEY PROVISIONING MODAL -->
 <div class="modal-overlay" id="modal-key" role="dialog" aria-modal="true" aria-labelledby="modal-key-title">
-  <div class="modal-panel">
+  <div class="modal-panel" style="max-width:520px;">
     <div class="modal-head">
       <div class="modal-head-left">
-        <span class="modal-head-badge"><span class="status-dot" aria-hidden="true"></span>EDGE LIVE</span>
-        <h2 id="modal-key-title" class="mono" style="font-size:11.5px;letter-spacing:0.08em;color:var(--ink-primary);">API KEY PROVISIONING // SANDBOX</h2>
+        <span class="modal-head-badge"><span class="status-dot" aria-hidden="true"></span>LIVE</span>
+        <h2 id="modal-key-title" class="mono" style="font-size:11.5px;letter-spacing:0.08em;color:var(--ink-primary);">PROVISION API KEY</h2>
       </div>
       <button type="button" class="modal-close" data-close-modal aria-label="Close modal">✕</button>
     </div>
 
-    <div class="modal-body">
-      <!-- 1. Edge Region Selector -->
-      <div>
-        <div class="modal-section-label">
-          <span>01 / Select Preferred Edge Region</span>
-          <span style="color:var(--status-ok);">RETENTION: 0 BYTES</span>
-        </div>
-        <div class="modal-region-grid" id="modal-region-grid">
-          <button type="button" class="modal-region-btn active" data-region="af-west-1"><strong>af-west-1</strong><span>Lagos</span></button>
-          <button type="button" class="modal-region-btn" data-region="us-east-1"><strong>us-east-1</strong><span>Ashburn</span></button>
-          <button type="button" class="modal-region-btn" data-region="eu-central-1"><strong>eu-central-1</strong><span>Frankfurt</span></button>
-          <button type="button" class="modal-region-btn" data-region="ap-northeast-1"><strong>ap-northeast-1</strong><span>Tokyo</span></button>
-        </div>
+    <div class="modal-body" style="gap:12px;">
+      <div class="modal-region-grid" id="modal-region-grid">
+        <button type="button" class="modal-region-btn active" data-region="af-west-1">Lagos</button>
+        <button type="button" class="modal-region-btn" data-region="us-east-1">Ashburn</button>
+        <button type="button" class="modal-region-btn" data-region="eu-central-1">Frankfurt</button>
+        <button type="button" class="modal-region-btn" data-region="ap-northeast-1">Tokyo</button>
       </div>
 
-      <!-- 2. Sandbox API Key Box -->
       <div class="cli-box">
-        <div class="modal-section-label" style="margin-bottom:6px;">
-          <span style="color:var(--status-ok);">02 / Zero-Retention Sandbox Key</span>
-          <span>TLS 1.3 • EPHEMERAL</span>
-        </div>
         <div class="cli-row">
           <code id="generated-key" style="color:#FFFFFF;font-size:12px;word-break:break-all;">spx_live_••••••••••••••••••••••••</code>
           <div style="display:flex;gap:5px;flex-shrink:0;">
@@ -2553,56 +2538,44 @@
             <button type="button" class="preset-btn" id="copy-key-btn">Copy</button>
           </div>
         </div>
-        <div class="key-meta-strip">
-          <span>APIS: <b>extract, risk, agent</b></span>
-          <span>QUOTA: <b>120 req/min</b></span>
-          <span>ENCLAVE: <b>Cloudflare Edge</b></span>
-        </div>
       </div>
 
-      <!-- 3. Live Ready-to-Run Request Snippet -->
       <div class="cli-box">
-        <div class="modal-section-label" style="margin-bottom:8px;">
-          <span>03 / Call Live Production Edge</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <div class="modal-code-tabs" id="modal-code-tabs">
-              <button type="button" class="modal-code-tab active" data-lang="curl">cURL</button>
-              <button type="button" class="modal-code-tab" data-lang="node">Node.js</button>
-              <button type="button" class="modal-code-tab" data-lang="python">Python</button>
-            </div>
-            <button type="button" class="preset-btn" id="copy-cli-btn">Copy</button>
+        <div class="modal-section-label" style="margin-bottom:6px;">
+          <div class="modal-code-tabs" id="modal-code-tabs">
+            <button type="button" class="modal-code-tab active" data-lang="curl">cURL</button>
+            <button type="button" class="modal-code-tab" data-lang="node">Node</button>
+            <button type="button" class="modal-code-tab" data-lang="python">Python</button>
           </div>
+          <button type="button" class="preset-btn" id="copy-cli-btn">Copy</button>
         </div>
         <pre class="modal-snippet" id="modal-snippet"></pre>
       </div>
 
-      <!-- 4. Live Edge Verification Terminal -->
       <pre class="deploy-log tabular" id="deploy-log" aria-live="polite"></pre>
 
-      <!-- 5. Actions & Founder Direct Pilot -->
       <div class="modal-footer-bar">
-        <button type="button" class="btn btn-primary" id="run-deploy-sim-btn">Ping &amp; Verify Live Edge &rarr;</button>
+        <button type="button" class="btn btn-primary" id="run-deploy-sim-btn">Ping Live Edge &rarr;</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <a class="icon-3d-btn wa" href="https://wa.me/2349017258630?text=Hi%20David%2C%20I%27d%20like%20to%20book%20a%20Simplex%20Labs%20pilot" target="_blank" rel="noopener noreferrer" style="height:36px;">
+          <a class="icon-3d-btn wa" href="https://wa.me/2349017258630?text=Hi%20David%2C%20I%27d%20like%20to%20book%20a%20Simplex%20Labs%20pilot" target="_blank" rel="noopener noreferrer" style="height:34px;">
             <span class="icon-3d-cube" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
                 <path d="M13.5 6.5a10 10 0 0 0-8.6 15l-1.4 5.2 5.4-1.4a10 10 0 1 0 4.6-18.8Z" fill="#043A2C" transform="translate(-2.2, 2.6)" />
                 <path d="M16.5 4.5a10 10 0 0 0-8.6 15l-1.4 5.2 5.4-1.4a10 10 0 1 0 4.6-18.8Z" fill="url(#wa3d-face)" stroke="#A7F3D0" stroke-width="0.7" />
                 <path d="M13.1 10.6c.3-.5.7-.5 1.1 0l.9 1.6c.2.4.1.8-.2 1.1l-.4.4c.5 1 1.5 2 2.5 2.5l.4-.4c.3-.3.7-.4 1.1-.2l1.6.9c.5.3.5.8 0 1.2-.8.8-2 1-3.2.5-2-.9-4.2-3.1-5.1-5.1-.5-1.2-.3-2.4.5-3.2Z" fill="#F4F4F5" />
               </svg>
             </span>
-            <span>WhatsApp Pilot</span>
+            <span>WhatsApp</span>
           </a>
-          <a class="icon-3d-btn" href="https://x.com/_davidolu" target="_blank" rel="noopener noreferrer" style="height:36px;">
+          <a class="icon-3d-btn" href="https://x.com/_davidolu" target="_blank" rel="noopener noreferrer" style="height:34px;">
             <span class="icon-3d-cube" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
                 <path d="M6.5 5.5h5.2l4.8 6.8 5.6-6.8h2.6l-7 8.4 7.6 10.6h-5.2l-5.3-7.4-6.1 7.4H6.1l7.5-9.1L6.5 5.5Z" fill="#27272A" transform="translate(-2.4, 2.6)" />
                 <path d="M8.5 4.5h5.2l4.8 6.8 5.6-6.8h2.6l-7 8.4 7.6 10.6h-5.2l-5.3-7.4-6.1 7.4H8.1l7.5-9.1L8.5 4.5Z" fill="url(#x3d-face)" stroke="#FFFFFF" stroke-width="0.6" />
               </svg>
             </span>
             <span>@_davidolu</span>
           </a>
-          <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
         </div>
       </div>
     </div>
@@ -4638,14 +4611,14 @@ let modalRegion = 'af-west-1', modalLang = 'curl';
 const LIVE_API_BASE = 'https://simplex-labs-api.davidolukayode2.workers.dev';
 
 function getModalSnippetText() {
-  const k = keyRevealed ? rawApiKey : `spx_live_••••••••${rawApiKey.slice(-4)}`;
+  const k = keyRevealed ? rawApiKey : `spx_live_••••${rawApiKey.slice(-4)}`;
   if (modalLang === 'node') {
-    return `const res = await fetch("${LIVE_API_BASE}/v1/extract/structured", {\n  method: "POST",\n  headers: {\n    "Authorization": "Bearer ${k}",\n    "X-Simplex-Region": "${modalRegion}",\n    "X-Simplex-Zero-Retention": "strict",\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ schema_id: "ng_bank_statement_v1", document_text: "GTBank NGN..." })\n});\nconsole.log(await res.json());`;
+    return `fetch("${LIVE_API_BASE}/v1/extract/structured", {\n  method: "POST", headers: { Authorization: "Bearer ${k}", "X-Simplex-Region": "${modalRegion}" },\n  body: JSON.stringify({ schema_id: "ng_bank_statement_v1", document_text: "..." })\n})`;
   }
   if (modalLang === 'python') {
-    return `import requests\n\nres = requests.post(\n    "${LIVE_API_BASE}/v1/extract/structured",\n    headers={"Authorization": "Bearer ${k}", "X-Simplex-Region": "${modalRegion}", "X-Simplex-Zero-Retention": "strict"},\n    json={"schema_id": "ng_bank_statement_v1", "document_text": "GTBank NGN..."}\n)\nprint(res.json())`;
+    return `requests.post("${LIVE_API_BASE}/v1/extract/structured",\n  headers={"Authorization": "Bearer ${k}", "X-Simplex-Region": "${modalRegion}"},\n  json={"schema_id": "ng_bank_statement_v1", "document_text": "..."})`;
   }
-  return `curl -X POST ${LIVE_API_BASE}/v1/extract/structured \\\n  -H "Authorization: Bearer ${k}" \\\n  -H "X-Simplex-Region: ${modalRegion}" \\\n  -H "X-Simplex-Zero-Retention: strict" \\\n  -H "Content-Type: application/json" \\\n  -d '{"schema_id":"ng_bank_statement_v1","document_text":"GTBank NGN..."}'`;
+  return `curl -X POST ${LIVE_API_BASE}/v1/extract/structured \\\n  -H "Authorization: Bearer ${k}" -H "X-Simplex-Region: ${modalRegion}" \\\n  -d '{"schema_id":"ng_bank_statement_v1","document_text":"..."}'`;
 }
 
 function renderModalSnippet() {
@@ -4694,7 +4667,7 @@ toggleKeyBtn.addEventListener('click', () => {
   toggleKeyBtn.textContent = keyRevealed ? 'Mask' : 'Reveal';
   renderModalSnippet();
 });
-bindCopy('copy-cli-btn', () => getModalSnippetText().replace(`spx_live_••••••••${rawApiKey.slice(-4)}`, rawApiKey));
+bindCopy('copy-cli-btn', () => getModalSnippetText().replace(`spx_live_••••${rawApiKey.slice(-4)}`, rawApiKey));
 bindCopy('copy-key-btn', () => rawApiKey);
 
 /* ============================================================================
